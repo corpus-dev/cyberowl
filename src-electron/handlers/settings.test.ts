@@ -196,7 +196,6 @@ describe('Settings storage', () => {
     const settings = new Settings()
     await settings.setSystemAutoUpdate(false)
     await settings.setGuiNewYearUnlocked(true)
-    const data = await settings.getData()
     const profileDir = path.dirname(Settings.settingsFile)
     await fs.promises.writeFile(path.join(profileDir, 'engine.state.json'), '{}')
     await fs.promises.writeFile(path.join(profileDir, 'stability.log'), 'log')
