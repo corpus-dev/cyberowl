@@ -1,16 +1,17 @@
 <template>
-  <q-card flat bordered class="row bg-transparent full-height items-stretch" style="height: 100%;">
+  <q-card flat bordered class="row bg-transparent items-stretch">
     <div class="stat-icon-box">
       <q-icon name="fa-solid fa-layer-group"></q-icon>
     </div>
-    <div class="col q-pa-sm">
-      <div class="text-caption text-uppercase text-bold text-grey">
+    <div class="col q-pa-sm" style="min-width: 0;">
+      <div class="text-caption text-uppercase text-bold text-grey module-status-caption">
         {{ $t("dashboard.moduleStatus") }}
       </div>
-      <div class="text-subtitle1 text-bold">{{ displayMessage }}</div>
+      <div class="text-subtitle2 text-bold module-status-value" :title="displayMessage">{{ displayMessage }}</div>
     </div>
-    <div class="col-auto q-pa-sm">
+    <div class="col-auto q-pa-sm" style="flex: 0 0 auto; align-self: center;">
       <q-toggle
+        size="sm"
         v-model="moduleEnabled"
         @update:model-value="setModuleEnabled"
       />
@@ -79,3 +80,36 @@ onUnmounted(() => {
   void window.executionEngineAPI.stopListeningForExecutionLog(onExecutionLog)
 })
 </script>
+
+<style scoped>
+/* Text scales with the card width (cqi), not the window: the same card
+   shows the full "RUNNING | MHDDOS_PROXY" when wide and wraps to two
+   lines instead of cutting the name off when narrow. */
+.module-status-caption.text-caption {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(8px, 3.2cqi, 11px);
+}
+
+.module-status-value.text-subtitle2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(12px, 4.4cqi, 15px);
+  line-height: 1.3;
+}
+
+@container stat-card (max-width: 320px) {
+  .module-status-value.text-subtitle2 {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: break-word;
+    font-size: clamp(10px, 4cqi, 12px);
+    line-height: 1.25;
+  }
+}
+</style>

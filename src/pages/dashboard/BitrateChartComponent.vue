@@ -56,13 +56,15 @@
       </div>
     </div>
 
-    <VueApexCharts
-      width="100%"
-      :height="chartHeight"
-      type="area"
-      :options="chartOptions"
-      :series="seriesData"
-    />
+    <div ref="apexHost" class="apex-host">
+      <VueApexCharts
+        width="100%"
+        :height="chartHeight"
+        type="area"
+        :options="chartOptions"
+        :series="seriesData"
+      />
+    </div>
   </div>
 </template>
 
@@ -102,9 +104,12 @@ const rangeOptions = computed(() => [
 ])
 const selectedRange = ref<ChartRangeKey>('15m')
 const showPeakMarker = ref(true)
+const apexHost = ref<HTMLDivElement | null>(null)
+const chartHeight = ref(240)
+let apexObserver: ResizeObserver | undefined
+
 const selectedRangeMs = computed(() => rangeToMs[selectedRange.value])
 const isCompact = computed(() => $q.screen.lt.md)
-const chartHeight = computed(() => (isCompact.value ? 280 : 320))
 const nowTs = ref(Date.now())
 // Anchor the visible window to the latest data point so the 1s tick does not
 // invalidate the EMA/summary computeds when no new statistics arrive.
@@ -484,10 +489,23 @@ onMounted(async () => {
   if (isMounted) {
     document.addEventListener('visibilitychange', onVisibilityChange)
   }
+  if (isMounted && apexHost.value) {
+    apexObserver = new ResizeObserver((entries) => {
+      const h = Math.floor(entries[0].contentRect.height)
+      // Skip sub-pixel churn so setting the height does not retrigger
+      // the observer in an endless loop.
+      if (h > 40 && Math.abs(h - chartHeight.value) > 1) {
+        chartHeight.value = h
+      }
+    })
+    apexObserver.observe(apexHost.value)
+  }
 })
 
 onUnmounted(() => {
   isMounted = false
+  apexObserver?.disconnect()
+  apexObserver = undefined
   if (chartTick !== undefined) {
     clearInterval(chartTick)
     chartTick = undefined
@@ -509,6 +527,15 @@ function onVisibilityChange () {
 <style scoped>
 .chart-wrap {
   width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.apex-host {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .chart-top {
@@ -530,18 +557,22 @@ function onVisibilityChange () {
   border-radius: var(--app-radius);
   padding: 5px 9px;
   min-width: 120px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background: var(--app-soft-surface);
 }
 
 .metric-label {
-  font-size: 11px;
+  font-size: clamp(9px, 1.1cqi, 11px);
   letter-spacing: 0;
   text-transform: uppercase;
   color: var(--app-muted-text);
 }
 
 .metric-value {
-  font-size: 14px;
+  font-size: clamp(12px, 1.5cqi, 14px);
   font-weight: 700;
 }
 
@@ -562,10 +593,11 @@ function onVisibilityChange () {
   border: 1px solid var(--app-soft-border);
   border-radius: 999px;
   padding: 2px 8px;
-  font-size: 12px;
+  font-size: clamp(10px, 1.3cqi, 12px);
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .dot {
@@ -610,7 +642,7 @@ function onVisibilityChange () {
 }
 
 :deep(.range-toggle) {
-  min-width: 248px;
+  min-width: min(248px, 100%);
 }
 
 :deep(.range-toggle .q-btn) {

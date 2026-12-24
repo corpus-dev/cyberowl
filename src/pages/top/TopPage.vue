@@ -361,7 +361,7 @@ onMounted(async () => {
 }
 
 .summary-kicker {
-  font-size: 12px;
+  font-size: clamp(10px, 1.4cqi, 12px);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0;
@@ -369,9 +369,11 @@ onMounted(async () => {
 
 .summary-main {
   margin-top: 6px;
-  font-size: 22px;
+  font-size: clamp(16px, 2.6cqi, 22px);
   line-height: 1.1;
   font-weight: 800;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .top-podium {
@@ -427,7 +429,7 @@ onMounted(async () => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--app-accent-warm) 18%, transparent);
   color: var(--app-shell-text);
-  font-size: 11px;
+  font-size: clamp(9px, 1.1cqi, 11px);
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -452,7 +454,7 @@ onMounted(async () => {
 
 .leader-name {
   margin-top: 14px;
-  font-size: 20px;
+  font-size: clamp(16px, 2.4cqi, 20px);
   line-height: 1.15;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -460,16 +462,17 @@ onMounted(async () => {
 
 .leader-traffic {
   margin-top: 8px;
-  font-size: 26px;
+  font-size: clamp(19px, 3cqi, 26px);
   line-height: 1.1;
   font-weight: 900;
   color: var(--app-accent-warm);
+  overflow-wrap: anywhere;
 }
 
 .leader-machines {
   gap: 6px;
   margin-top: 8px;
-  font-size: 13px;
+  font-size: clamp(11px, 1.4cqi, 13px);
 }
 
 .leader-block,
@@ -480,7 +483,7 @@ onMounted(async () => {
 }
 
 .chip-list-label {
-  font-size: 11px;
+  font-size: clamp(9px, 1.1cqi, 11px);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0;
@@ -537,12 +540,12 @@ onMounted(async () => {
 
 .stat-chip-name {
   font-weight: 700;
-  font-size: 13px;
+  font-size: clamp(11px, 1.4cqi, 13px);
   color: var(--app-shell-text);
 }
 
 .stat-chip strong {
-  font-size: 14px;
+  font-size: clamp(12px, 1.5cqi, 14px);
   font-weight: 800;
   color: var(--app-accent-warm);
 }
@@ -550,13 +553,13 @@ onMounted(async () => {
 .stat-chip-detail,
 .stat-chip em {
   font-style: normal;
-  font-size: 11px;
+  font-size: clamp(10px, 1.1cqi, 11px);
   color: var(--app-muted-text);
 }
 
 .chip-empty {
   color: var(--app-muted-text);
-  font-size: 12px;
+  font-size: clamp(10px, 1.2cqi, 12px);
 }
 
 :deep(.chip-list) {
@@ -566,7 +569,7 @@ onMounted(async () => {
 
 :deep(.chip-list-label) {
   color: var(--app-muted-text);
-  font-size: 11px;
+  font-size: clamp(9px, 1.1cqi, 11px);
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -617,27 +620,27 @@ onMounted(async () => {
 }
 
 :deep(.stat-chip-name) {
-  font-size: 13px;
+  font-size: clamp(11px, 1.4cqi, 13px);
   font-weight: 700;
   color: var(--app-shell-text);
 }
 
 :deep(.stat-chip strong) {
-  font-size: 14px;
+  font-size: clamp(12px, 1.5cqi, 14px);
   font-weight: 800;
   color: var(--app-accent-warm);
 }
 
 :deep(.stat-chip-detail),
 :deep(.stat-chip em) {
-  font-size: 11px;
+  font-size: clamp(10px, 1.1cqi, 11px);
   font-style: normal;
   color: var(--app-muted-text);
 }
 
 :deep(.stat-chip-values--machine-only em) {
   color: var(--app-accent-warm);
-  font-size: 14px;
+  font-size: clamp(12px, 1.5cqi, 14px);
   font-weight: 800;
 }
 
@@ -662,6 +665,7 @@ onMounted(async () => {
 .rest-metrics {
   margin-top: 10px;
   font-weight: 700;
+  font-size: clamp(12px, 1.4cqi, 14px);
 }
 
 .empty-state {

@@ -13,8 +13,8 @@ body {
   --app-panel-border: #e4e3db;
   --app-panel-header-border: #e4e3db;
   --app-panel-shadow: 0 1px 2px rgba(20, 22, 18, 0.06), 0 8px 24px rgba(20, 22, 18, 0.06);
-  --app-log-bg: #171917;
-  --app-log-text: #e6e8e0;
+  --app-log-bg: #f2f2ee;
+  --app-log-text: #1c1e1a;
   --app-matrix-accent: #5f7a33;
   --app-matrix-accent-muted: #8a9a63;
   --app-dialog-bg: #ffffff;
@@ -54,8 +54,8 @@ body.app-theme--light {
   --app-panel-border: #e4e3db;
   --app-panel-header-border: #e4e3db;
   --app-panel-shadow: 0 1px 2px rgba(20, 22, 18, 0.06), 0 8px 24px rgba(20, 22, 18, 0.06);
-  --app-log-bg: #171917;
-  --app-log-text: #e6e8e0;
+  --app-log-bg: #f2f2ee;
+  --app-log-text: #1c1e1a;
   --app-matrix-accent: #5f7a33;
   --app-matrix-accent-muted: #8a9a63;
   --app-dialog-bg: #ffffff;
@@ -133,6 +133,24 @@ body.app-theme--dark {
   background: transparent;
 }
 
+/* Container queries: cqi units below resolve to the nearest container —
+   the page content, the stat card, the drawer or the header — so text
+   scales with its own place, not just with the window. */
+.q-page {
+  container-type: inline-size;
+  container-name: page;
+}
+
+.app-shell-header {
+  container-type: inline-size;
+  container-name: shell-header;
+}
+
+.app-shell-drawer {
+  container-type: inline-size;
+  container-name: drawer;
+}
+
 .q-card {
   border-radius: var(--app-radius);
   border-color: var(--app-panel-border);
@@ -159,9 +177,8 @@ body.app-theme--dark {
 
 /* === Stat cards === */
 .stat-icon-box {
-  width: 52px;
-  min-width: 52px;
-  height: 100%;
+  width: clamp(40px, 17cqi, 52px);
+  min-width: clamp(40px, 17cqi, 52px);
   border-radius: var(--app-radius) 0 0 var(--app-radius);
   display: flex;
   align-items: center;
@@ -172,7 +189,108 @@ body.app-theme--dark {
 }
 
 .stat-icon-box .q-icon {
-  font-size: 24px;
+  font-size: clamp(18px, 6cqi, 24px);
+}
+
+/* Fluid typography: text scales with its container instead of clipping. */
+.text-h4 {
+  font-size: clamp(20px, 3.2cqi, 30px);
+}
+
+.text-h5 {
+  font-size: clamp(17px, 2.4cqi, 24px);
+}
+
+.text-h6 {
+  font-size: clamp(14px, 1.8cqi, 19px);
+}
+
+.text-subtitle1 {
+  font-size: clamp(13px, 1.5cqi, 16px);
+}
+
+.text-subtitle2 {
+  font-size: clamp(12px, 1.35cqi, 14px);
+}
+
+.text-caption {
+  font-size: clamp(10px, 1.1cqi, 12px);
+}
+
+.text-overline {
+  font-size: clamp(9px, 1cqi, 11px);
+}
+
+.stat-col .text-caption {
+  font-size: clamp(9px, 3.2cqi, 11px);
+}
+
+.stat-col .text-subtitle2 {
+  font-size: clamp(12px, 4.4cqi, 15px);
+}
+
+.stat-col .text-no-wrap {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dashboard-panel .text-h5,
+.execution-log-header {
+  font-size: clamp(18px, 2.4cqi, 24px);
+}
+
+.app-nav-item .text-subtitle1 {
+  font-size: clamp(13px, 5.5cqi, 16px);
+}
+
+.q-item__label {
+  font-size: clamp(13px, 1.5cqi, 16px);
+  min-width: 0;
+}
+
+.q-item__label--caption {
+  font-size: clamp(11px, 1.2cqi, 13px);
+}
+
+.q-btn {
+  min-width: 0;
+}
+
+.q-btn__content {
+  font-size: clamp(12px, 1.3cqi, 14px);
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.q-tabs .q-tab {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.q-tab__label {
+  font-size: clamp(11px, 1.3cqi, 14px);
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+
+.q-chip {
+  font-size: clamp(10px, 1.1cqi, 12px);
+  min-width: 0;
+}
+
+.q-field__label {
+  font-size: clamp(11px, 1.2cqi, 13px);
+}
+
+.q-field__native {
+  font-size: clamp(12px, 1.35cqi, 14px);
+}
+
+.q-stepper__title,
+.q-stepper__label {
+  font-size: clamp(11px, 1.4cqi, 14px);
 }
 
 .q-btn {
@@ -210,7 +328,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .app-shell-header .q-toolbar-title {
   font-family: var(--app-font-mono);
-  font-size: 12px;
+  font-size: clamp(10px, 1.1cqi, 14px);
   letter-spacing: 0.02em;
 }
 

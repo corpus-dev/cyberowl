@@ -481,7 +481,7 @@ onMounted(async () => {
 
 .stat-kicker,
 .section-title {
-  font-size: 12px;
+  font-size: clamp(10px, 1.2cqi, 12px);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0;
@@ -489,7 +489,7 @@ onMounted(async () => {
 
 .stat-main {
   margin-top: 6px;
-  font-size: 28px;
+  font-size: clamp(20px, 3cqi, 28px);
   line-height: 1.12;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -517,20 +517,23 @@ onMounted(async () => {
   gap: 8px;
   color: var(--app-shell-text);
   font-weight: 700;
+  font-size: clamp(12px, 1.4cqi, 14px);
+  min-width: 0;
 }
 
 .period-traffic {
   margin-top: 10px;
-  font-size: 24px;
+  font-size: clamp(18px, 2.6cqi, 24px);
   line-height: 1.1;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .period-meta {
   justify-content: space-between;
   gap: 8px;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: clamp(10px, 1.2cqi, 12px);
 }
 
 .period-breakdown,
@@ -546,7 +549,7 @@ onMounted(async () => {
 
 .period-breakdown-label {
   color: var(--app-muted-text);
-  font-size: 11px;
+  font-size: clamp(9px, 1.1cqi, 11px);
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -566,7 +569,7 @@ onMounted(async () => {
   padding: 5px 8px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--app-accent-cool) 10%, transparent);
-  font-size: 12px;
+  font-size: clamp(10px, 1.2cqi, 12px);
 }
 
 .period-breakdown-name {
@@ -588,13 +591,13 @@ onMounted(async () => {
 
 .period-breakdown-name em {
   color: var(--app-muted-text);
-  font-size: 11px;
+  font-size: clamp(10px, 1.1cqi, 11px);
   font-style: normal;
 }
 
 .period-breakdown-row strong {
   color: var(--app-accent-warm);
-  font-size: 12px;
+  font-size: clamp(10px, 1.2cqi, 12px);
 }
 
 :deep(.period-breakdown) {
@@ -609,7 +612,7 @@ onMounted(async () => {
 
 :deep(.period-breakdown-label) {
   color: var(--app-muted-text);
-  font-size: 11px;
+  font-size: clamp(10px, 1.1cqi, 11px);
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -647,7 +650,7 @@ onMounted(async () => {
 
 :deep(.period-breakdown-name span) {
   color: var(--app-shell-text);
-  font-size: 13px;
+  font-size: clamp(11px, 1.4cqi, 13px);
   font-weight: 700;
 }
 
@@ -658,13 +661,13 @@ onMounted(async () => {
   border-radius: 999px;
   background: color-mix(in srgb, var(--app-accent-warm) 14%, transparent);
   color: var(--app-muted-text);
-  font-size: 11px;
+  font-size: clamp(10px, 1.1cqi, 11px);
   font-style: normal;
 }
 
 :deep(.period-breakdown-row strong) {
   color: var(--app-accent-warm);
-  font-size: 13px;
+  font-size: clamp(11px, 1.4cqi, 13px);
   font-weight: 800;
 }
 
@@ -705,11 +708,11 @@ onMounted(async () => {
 }
 
 .stat-row-name strong {
-  font-size: 14px;
+  font-size: clamp(12px, 1.5cqi, 14px);
 }
 
 .stat-row-name span {
-  font-size: 12px;
+  font-size: clamp(10px, 1.2cqi, 12px);
 }
 
 .stat-row-values {
@@ -776,13 +779,13 @@ onMounted(async () => {
 
 :deep(.stat-row-name strong) {
   color: var(--app-shell-text);
-  font-size: 14px;
+  font-size: clamp(12px, 1.5cqi, 14px);
 }
 
 :deep(.stat-row-name span),
 :deep(.stat-row-values span) {
   color: var(--app-muted-text);
-  font-size: 12px;
+  font-size: clamp(10px, 1.2cqi, 12px);
 }
 
 :deep(.stat-row-values) {
@@ -792,12 +795,12 @@ onMounted(async () => {
 
 :deep(.stat-row-values strong) {
   color: var(--app-accent-warm);
-  font-size: 14px;
+  font-size: clamp(12px, 1.5cqi, 14px);
 }
 
 :deep(.stat-row-values--machine-only span) {
   color: var(--app-accent-warm);
-  font-size: 14px;
+  font-size: clamp(12px, 1.5cqi, 14px);
   font-weight: 800;
 }
 

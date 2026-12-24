@@ -151,6 +151,11 @@ onUnmounted(() => {
   align-items: stretch;
   min-height: 124px;
   overflow: hidden;
+  container-type: inline-size;
+}
+
+.control-status-card .text-caption {
+  font-size: clamp(10px, 4cqi, 12px);
 }
 
 .control-status-card .stat-icon-box {
@@ -167,7 +172,11 @@ onUnmounted(() => {
 }
 
 .status-label {
-  min-width: 86px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .intervals-list {

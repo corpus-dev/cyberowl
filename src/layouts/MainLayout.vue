@@ -29,7 +29,7 @@
           @click="toggleTheme"
         />
 
-        <div>
+        <div class="app-version">
           v{{ version }}
         </div>
       </q-toolbar>
@@ -173,10 +173,15 @@ async function goToPage (page: string) {
 
 .app-nav-title {
   color: var(--app-shell-text-muted);
-  font-size: 28px;
+  font-size: clamp(18px, 10.5cqi, 28px);
   letter-spacing: 0.04em;
   line-height: 1.18;
   padding: 18px 12px 10px;
+}
+
+.app-version {
+  font-size: clamp(11px, 1.2cqi, 13px);
+  white-space: nowrap;
 }
 
 .app-nav-item {
@@ -202,8 +207,9 @@ async function goToPage (page: string) {
 }
 
 .app-logo {
-  width: 132px;
-  height: 132px;
+  width: clamp(96px, 50cqi, 132px);
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.34));
 }

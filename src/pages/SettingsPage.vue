@@ -174,7 +174,7 @@
               outlined
               emit-value
               map-options
-              style="min-width: 180px"
+              style="min-width: min(180px, 100%)"
               :model-value="selectedThemeId"
               :options="themeOptions"
               @update:model-value="setTheme"

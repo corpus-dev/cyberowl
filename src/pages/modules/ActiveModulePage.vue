@@ -14,7 +14,7 @@
         @update:model-value="setConfig"
       />
       <q-item
-        class="row q-mt-sm"
+        class="row q-mt-sm active-module-item"
         v-ripple
         clickable
         :disable="selectedModule == null"
@@ -145,3 +145,18 @@ onUnmounted(() => {
   window.executionEngineAPI.stopListeningForStdErr(onStdErr)
 })
 </script>
+
+<style scoped>
+.active-module-item :deep(.q-item__section) {
+  min-width: 0;
+}
+
+.active-module-item :deep(.q-item__section--side) {
+  flex: 0 0 auto;
+}
+
+.active-module-item :deep(.q-item__label) {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+</style>

@@ -1,7 +1,7 @@
 <template>
     <q-scroll-area
         ref="scroll"
-        style="height: 260px; max-height: 360px;"
+        style="height: 120px; max-height: 140px;"
         class="execution-log-scroll q-mt-sm"
     >
         <pre class="execution-log-pre">{{ log }}</pre>
@@ -81,6 +81,7 @@ onUnmounted(() => {
 
 <style scoped>
 .execution-log-scroll {
+    container-type: inline-size;
     border: 1px solid rgba(112, 130, 72, 0.32);
     border-radius: var(--app-radius);
     border-color: var(--app-panel-border);
@@ -92,9 +93,11 @@ onUnmounted(() => {
 .execution-log-pre {
     margin: 0;
     padding: 12px 14px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    font-size: 13px;
+    /* Entries stay on one line; the font scales with the log area's own
+       width (cqi) so the longest entry fits without a scrollbar. */
+    white-space: pre;
+    overflow-wrap: break-word;
+    font-size: clamp(9px, 0.9cqi, 13px);
     line-height: 1.45;
     font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
     color: var(--app-log-text);

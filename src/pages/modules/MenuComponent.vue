@@ -2,7 +2,7 @@
   <q-card
     flat
     square
-    class="fit bg-transparent q-pr-md"
+    class="fit bg-transparent q-pr-md module-menu-card"
     style="border-right: solid #ccc 1px"
   >
     <q-card-section>
@@ -70,5 +70,34 @@ function goToPage (name: string) {
 .selectable_menu:hover {
   background-color: var(--app-nav-hover-bg);
   cursor: pointer;
+}
+
+.module-menu-card {
+  container-type: inline-size;
+  container-name: module-menu;
+}
+
+:deep(.q-item__section) {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+:deep(.q-item__label) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(11px, 5.5cqi, 14px);
+  line-height: 1.25;
+}
+
+@container module-menu (max-width: 260px) {
+  :deep(.q-item__label) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: break-word;
+    font-size: clamp(10px, 4.5cqi, 12px);
+  }
 }
 </style>

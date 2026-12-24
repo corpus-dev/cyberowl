@@ -1,20 +1,20 @@
 <template>
-  <q-page padding>
-    <div class="row">
-      <div class="col-xs-12 col-sm-6 col-lg-3 q-pa-xs d-flex">
+  <q-page padding class="dashboard-page">
+    <div class="stat-row">
+      <div class="stat-col">
         <ModuleStatusComponent />
       </div>
-      <div class="col-xs-12 col-sm-6 col-lg-3 q-pa-xs d-flex">
+      <div class="stat-col">
         <BytesSendComponent />
       </div>
-      <div class="col-xs-12 col-sm-6 col-lg-3 q-pa-xs d-flex">
+      <div class="stat-col">
         <CorpusIDComponent />
       </div>
-      <div class="col-xs-12 col-sm-6 col-lg-3 q-pa-xs d-flex">
+      <div class="stat-col">
         <ActiveConnectionsComponent />
       </div>
     </div>
-    <q-card class="dashboard-panel row q-mt-sm q-pa-md" flat bordered>
+    <q-card class="dashboard-panel q-mt-sm q-pa-md" flat bordered>
       <q-card-section class="text-bold text-h5 q-pa-none q-pl-md">{{
         $t('dashboard.statistics')
       }}</q-card-section>
@@ -47,6 +47,86 @@ import CombinedLogOutputComponent from '../modules/CombinedLogOutputComponent.vu
 </script>
 
 <style scoped>
+/* Fit the whole page in the viewport (minus the 57px header): the chart
+   card absorbs free height, the stat row and log card keep their size,
+   so no page scroll is needed at any window height. */
+.dashboard-page {
+  height: calc(100dvh - 57px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.stat-row {
+  flex: 0 0 auto;
+}
+
+.dashboard-panel {
+  flex: 1 1 auto;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-height: 720px) {
+  .dashboard-page {
+    height: auto;
+    min-height: calc(100dvh - 57px);
+    overflow: visible;
+  }
+
+  /* Definite height breaks the ResizeObserver feedback loop that
+     otherwise grows the chart until the page scrolls. */
+  .dashboard-panel {
+    flex: 0 0 320px;
+    height: 320px;
+  }
+}
+
+.dashboard-panel > .fit {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.execution-log-card {
+  flex: 0 0 auto;
+}
+
+/* All four stat cards share one adaptive width. Breaks to 2 per row on
+   narrower windows, 1 per row on phones. */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.stat-col {
+  flex: 1 1 0;
+  min-width: 0;
+  /* Lets stat cards scale their text with the card width (cqi units). */
+  container-type: inline-size;
+  container-name: stat-card;
+}
+
+.stat-col > .q-card {
+  height: 100%;
+}
+
+@media (max-width: 1399px) {
+  .stat-col {
+    flex: 1 1 calc(50% - 4px);
+  }
+}
+
+@media (max-width: 599px) {
+  .stat-col {
+    flex: 1 1 100%;
+  }
+}
+
 .execution-log-card {
   border-radius: var(--app-radius);
   background: var(--app-panel-bg);

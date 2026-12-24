@@ -1,11 +1,11 @@
 <template>
-  <q-card flat bordered class="row bg-transparent full-height items-stretch" style="height: 100%;">
+  <q-card flat bordered class="row bg-transparent items-stretch">
     <div class="stat-icon-box">
       <q-icon name="fa-solid fa-user"></q-icon>
     </div>
     <div class="col q-pa-sm">
-      <div class="text-caption text-uppercase text-bold text-grey">
-        Corpus ({{ configDetails }})
+      <div class="text-caption text-uppercase text-bold text-grey text-no-wrap" :title="`Corpus (${configDetails})`">
+        Corpus (ID + API Key)
 
         <q-icon
           name="info"
@@ -27,7 +27,7 @@
           </q-tooltip></q-icon
         >
       </div>
-      <div class="text-subtitle1 text-bold">{{ name }} {{ uuid }}</div>
+      <div class="text-subtitle1 text-bold text-ellipsis" style="min-width: 0;">{{ name }} {{ uuid }}</div>
     </div>
   </q-card>
 </template>

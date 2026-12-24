@@ -62,7 +62,8 @@ function parseLabeledMetrics (rawLine: string): Map<string, string> {
   const metrics = new Map<string, string>()
 
   for (const segment of normalizedLine.split(',')) {
-    const separatorIndex = segment.indexOf(':')
+    // MHDDOS prints metrics as `label: value` or `label=value`.
+    const separatorIndex = Math.max(segment.indexOf(':'), segment.indexOf('='))
     if (separatorIndex === -1) {
       continue
     }
@@ -307,15 +308,15 @@ export class MHDDOSProxy extends Module<Config> {
         try {
           const normalizedLine = normalizeForMatch(line)
           const metrics = parseLabeledMetrics(line)
-          if (lang === 'ua') {
-            if (!hasLineSignature(normalizedLine, LINE_SIGNATURES.ua) || !hasRequiredMetrics(metrics, REQUIRED_METRIC_LABELS.ua)) {
-              continue
-            }
-          } else if (lang === 'de') {
-            if (!hasLineSignature(normalizedLine, LINE_SIGNATURES.de) || !hasRequiredMetrics(metrics, REQUIRED_METRIC_LABELS.de)) {
-              continue
-            }
-          } else if (!hasLineSignature(normalizedLine, LINE_SIGNATURES.en) || !hasRequiredMetrics(metrics, REQUIRED_METRIC_LABELS.en)) {
+          // Traffic + connections are enough; 'packets' is not always
+          // present, and missing it used to drop every statistics line.
+          const required = lang === 'ua' ? REQUIRED_METRIC_LABELS.ua.slice(0, 2)
+            : lang === 'de' ? REQUIRED_METRIC_LABELS.de.slice(0, 2)
+              : REQUIRED_METRIC_LABELS.en.slice(0, 2)
+          const signatures = lang === 'ua' ? LINE_SIGNATURES.ua
+            : lang === 'de' ? LINE_SIGNATURES.de
+              : LINE_SIGNATURES.en
+          if (!hasLineSignature(normalizedLine, signatures) || !hasRequiredMetrics(metrics, required)) {
             continue
           }
 

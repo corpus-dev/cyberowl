@@ -1,13 +1,13 @@
 <template>
-  <q-card flat bordered class="row bg-transparent full-height items-stretch" style="height: 100%;">
+  <q-card flat bordered class="row bg-transparent items-stretch">
     <div class="stat-icon-box">
       <q-icon name="fa-solid fa-plug"></q-icon>
     </div>
     <div class="col q-pa-sm">
-      <div class="text-caption text-uppercase text-bold text-grey">
+      <div class="text-caption text-uppercase text-bold text-grey text-no-wrap">
         {{ $t("dashboard.connections") }}
       </div>
-      <div class="text-subtitle1 text-bold">
+      <div class="text-subtitle1 text-bold text-ellipsis" style="min-width: 0;">
         <template v-if="moduleRunning">
           {{ activeConnections ?? '—' }}
         </template>
