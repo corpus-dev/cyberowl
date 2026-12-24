@@ -102,7 +102,7 @@ async function setConfig () {
     autoUpdate: configAutoUpdate.value,
     copies: Number(configCopies.value),
     threads: Number(configThreads.value),
-    executableArguments: configExecutableArguments.value.split(' '),
+    executableArguments: configExecutableArguments.value.split(' ').filter((arg) => arg !== ''),
     useMyIP: Number(configUseMyIP.value)
   } as Config
 

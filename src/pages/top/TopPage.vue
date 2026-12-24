@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <q-page padding class="top-page">
     <div class="top-header q-mb-md">
       <div>
@@ -6,7 +6,7 @@
         <div class="text-caption top-muted">{{ $t('top.subtitle') }}</div>
       </div>
 
-      <q-btn round flat color="primary" icon="refresh" :loading="loading" @click="loadTop(true)">
+      <q-btn round flat color="primary" icon="refresh" :aria-label="$t('top.refresh')" :loading="loading" @click="loadTop(true)">
         <q-tooltip>{{ $t('top.refresh') }}</q-tooltip>
       </q-btn>
     </div>
@@ -18,7 +18,7 @@
       <q-tab name="total" icon="leaderboard" :label="$t('top.total')" />
     </q-tabs>
 
-    <div v-if="loading" class="row justify-center q-my-xl">
+    <div v-if="loading" class="row justify-center q-my-xl" role="status">
       <q-spinner color="primary" size="3em" />
     </div>
 
@@ -56,7 +56,7 @@
               </div>
             </div>
             <div class="leader-name">{{ row.login }}</div>
-            <div class="leader-traffic">{{ humanBytesString(Number(row.traffic), 1, locale) }}</div>
+            <div class="leader-traffic">{{ humanBytesString(parseTrafficValue(row.traffic), 1, locale) }}</div>
             <div v-if="activeTab !== 'total'" class="leader-machines">
               <q-icon name="dns" size="16px" />
               <span>{{ formatNumber(row.machine) }} {{ $t('top.machines') }}</span>
@@ -86,7 +86,7 @@
               <strong>{{ row.login }}</strong>
             </div>
             <div class="rest-metrics">
-              <span>{{ humanBytesString(Number(row.traffic), 1, locale) }}</span>
+              <span>{{ humanBytesString(parseTrafficValue(row.traffic), 1, locale) }}</span>
               <span v-if="activeTab !== 'total'">{{ formatNumber(row.machine) }} {{ $t('top.machines') }}</span>
             </div>
             <div class="rest-details q-mt-sm">
@@ -109,6 +109,7 @@
 <script setup lang="ts">
 import { computed, defineComponent, h, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { humanBytesString, parseTrafficValue } from 'app/lib/utils/trafficUnits'
 
 interface MetricValue {
   traffic: string
@@ -176,7 +177,7 @@ const StatChipList = defineComponent({
           h('div', { class: ['stat-chip-values', props.machineOnly ? 'stat-chip-values--machine-only' : ''] }, [
             props.machineOnly
               ? null
-              : h('strong', humanBytesString(Number(row.traffic), 1, locale.value)),
+              : h('strong', humanBytesString(parseTrafficValue(row.traffic), 1, locale.value)),
             (props.machineOnly || props.showMachines) && row.machine > 0
               ? h('em', `${formatNumber(row.machine)} ${props.machineLabel}`)
               : null
@@ -205,13 +206,13 @@ const currentData = computed(() => {
 
 const topThree = computed(() => currentData.value.slice(0, 3))
 const restItems = computed(() => currentData.value.slice(3))
-const currentTotalTraffic = computed(() => currentData.value.reduce((sum, item) => sum + Number(item.traffic || 0), 0))
+const currentTotalTraffic = computed(() => currentData.value.reduce((sum, item) => sum + parseTrafficValue(item.traffic), 0))
 const currentPeriodLabel = computed(() => t(`top.${activeTab.value}`))
 
 function filterPositive (items: ChipRow[], limit = 4): ChipRow[] {
   return items
-    .filter((item) => Number(item.traffic) > 0 || item.machine > 0)
-    .sort((a, b) => Number(b.traffic) - Number(a.traffic))
+    .filter((item) => parseTrafficValue(item.traffic) > 0 || item.machine > 0)
+    .sort((a, b) => parseTrafficValue(b.traffic) - parseTrafficValue(a.traffic))
     .slice(0, limit)
 }
 
@@ -256,41 +257,6 @@ function osRows (row: TopItem): ChipRow[] {
   })))
 }
 
-const BYTE_BASE_UNIT: Record<string, string> = {
-  'en-US': 'B',
-  'ua-UA': '\u0411',
-  'de-DE': 'B'
-}
-
-const BYTE_UNITS: Record<string, string[]> = {
-  'en-US': ['kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
-  'ua-UA': ['\u043a\u0411', '\u041c\u0411', '\u0413\u0411', '\u0422\u0411', '\u041f\u0411', '\u0415\u0411', '\u0417\u0411', '\u0419\u0411'],
-  'de-DE': ['kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
-}
-
-function humanBytesString (bytes: number, dp = 1, loc = 'en-US') {
-  if (!Number.isFinite(bytes)) return '0 ' + (BYTE_BASE_UNIT[loc] ?? 'B')
-  const thresh = 1000
-  const units = BYTE_UNITS[loc] ?? BYTE_UNITS['en-US']!
-
-  if (Math.abs(bytes) < thresh) {
-    return `${bytes} ${BYTE_BASE_UNIT[loc] ?? 'B'}`
-  }
-
-  let u = -1
-  const r = 10 ** dp
-
-  do {
-    bytes /= thresh
-    ++u
-  } while (
-    Math.round(Math.abs(bytes) * r) / r >= thresh &&
-    u < units.length - 1
-  )
-
-  return `${bytes.toFixed(dp)} ${units[u]}`
-}
-
 function formatNumber (value: number): string {
   return new Intl.NumberFormat().format(value || 0)
 }
@@ -308,16 +274,26 @@ function mapUser (item: LeaderboardApiUser): TopItem {
   }
 }
 
+let loadTopRequestId = 0
+
 async function loadTop (force = false) {
+  const requestId = ++loadTopRequestId
   loading.value = true
   try {
     const data = await window.topAPI.getWeeklyTop(force)
+    if (requestId !== loadTopRequestId) {
+      return
+    }
     topDay.value = (data.day || []).map(mapUser)
     topWeek.value = (data.week || []).map(mapUser)
     topMonth.value = (data.month || []).map(mapUser)
     topTotal.value = (data.total || []).map(mapUser)
+  } catch (error) {
+    console.warn('[TopPage] Failed to load top data', error)
   } finally {
-    loading.value = false
+    if (requestId === loadTopRequestId) {
+      loading.value = false
+    }
   }
 }
 

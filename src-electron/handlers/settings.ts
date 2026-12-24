@@ -177,7 +177,22 @@ export class Settings extends EventEmitter {
     })
   }
 
-  private applyLoadBackwardsCompatibility (fromExistingSettings: boolean) {
+  private applyLoadBackwardsCompatibility () {
+    if (this.data.system === undefined) {
+      this.data.system = {
+        autoUpdate: true,
+        hideInTray: false,
+        startOnBoot: false,
+        language: 'en-US'
+      }
+    }
+
+    if (this.data.modules === undefined) {
+      this.data.modules = {
+        dataPath: joinPath(Settings.profileDir, 'modules')
+      }
+    }
+
     if (this.data.corpus === undefined) {
       this.data.corpus = {
         uuid: '',
@@ -222,7 +237,6 @@ export class Settings extends EventEmitter {
       matrixModeUnlocked: boolean
     }>
     const currentAppVersion = app.getVersion()
-    const previousAppVersion = typeof legacyGui.lastSeenAppVersion === 'string' ? legacyGui.lastSeenAppVersion : ''
 
     if (typeof legacyGui.theme !== 'string') {
       legacyGui.theme = legacyGui.darkMode ? 'dark' : 'light'
@@ -306,8 +320,6 @@ export class Settings extends EventEmitter {
         }
       })
 
-
-
     if (this.data.execution === undefined) {
       this.data.execution = {}
     }
@@ -326,11 +338,11 @@ export class Settings extends EventEmitter {
   async load () {
     try {
       this.data = JSON.parse(await fsPromises.readFile(Settings.settingsFile, 'utf-8'))
-      this.applyLoadBackwardsCompatibility(true)
+      this.applyLoadBackwardsCompatibility()
     } catch {
       try {
         this.data = JSON.parse(await fsPromises.readFile(Settings.settingsBackupFile, 'utf-8'))
-        this.applyLoadBackwardsCompatibility(true)
+        this.applyLoadBackwardsCompatibility()
         await this.save()
       } catch {
         this.data = this.createDefaultData()
@@ -343,11 +355,11 @@ export class Settings extends EventEmitter {
   loadSync () {
     try {
       this.data = JSON.parse(readFileSync(Settings.settingsFile, 'utf-8'))
-      this.applyLoadBackwardsCompatibility(true)
+      this.applyLoadBackwardsCompatibility()
     } catch {
       try {
         this.data = JSON.parse(readFileSync(Settings.settingsBackupFile, 'utf-8'))
-        this.applyLoadBackwardsCompatibility(true)
+        this.applyLoadBackwardsCompatibility()
         mkdirSync(Settings.profileDir, { recursive: true })
         writeFileSync(Settings.settingsFile, JSON.stringify(this.data))
       } catch {
@@ -363,58 +375,49 @@ export class Settings extends EventEmitter {
     this.settingsChangedEmiter.on('settingsChanged', handler)
   }
 
-  async setSystemAutoUpdate (data: SettingsData['system']['autoUpdate']) {
+  private async update (mutate: (data: SettingsData) => void, options: { emit?: boolean } = {}): Promise<void> {
     if (!this.loaded) {
       await this.load()
     }
 
-    this.data.system.autoUpdate = data
+    mutate(this.data)
     await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    if (options.emit !== false) {
+      this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    }
+  }
+
+  async setSystemAutoUpdate (data: SettingsData['system']['autoUpdate']) {
+    await this.update((settings) => {
+      settings.system.autoUpdate = data
+    })
   }
 
   async setSystemHideInTray (data: SettingsData['system']['hideInTray']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.system.hideInTray = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.system.hideInTray = data
+    })
   }
 
   async setSystemStartOnBoot (data: SettingsData['system']['startOnBoot']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    app.setLoginItemSettings({
-      openAtLogin: data
+    await this.update((settings) => {
+      app.setLoginItemSettings({
+        openAtLogin: data
+      })
+      settings.system.startOnBoot = data
     })
-
-    this.data.system.startOnBoot = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
   }
 
   async setSystemLanguage (data: SettingsData['system']['language']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.system.language = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.system.language = ['en-US', 'ua-UA', 'de-DE'].includes(data) ? data : 'en-US'
+    })
   }
 
   async setModulesDataPath (data: SettingsData['modules']['dataPath']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.modules.dataPath = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.modules.dataPath = data
+    })
   }
 
   async promptForModulesDataPath () {
@@ -460,151 +463,97 @@ export class Settings extends EventEmitter {
   }
 
   async deleteModulesData () {
+    if (!this.loaded) {
+      await this.load()
+    }
     if (existsSync(this.data.modules.dataPath)) {
       await this.removePathWithRetries(this.data.modules.dataPath)
     }
   }
 
   async setCorpusUUID (data: SettingsData['corpus']['uuid']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.corpus.uuid = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.corpus.uuid = data
+    })
   }
 
   async setCorpusApiKey (data: SettingsData['corpus']['apiKey']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.corpus.apiKey = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.corpus.apiKey = data
+    })
   }
 
   async setWindowBounds (data: SettingsData['window']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.window = data
-    await this.save()
+    await this.update((settings) => {
+      settings.window = data
+    }, { emit: false })
   }
 
   async setBootstrapStep (data: SettingsData['bootstrap']['step']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.bootstrap.step = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.bootstrap.step = data
+    })
   }
 
   async setBootstrapSelectedModulesConfig (data: SettingsData['bootstrap']['selectedModulesConfig']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.bootstrap.selectedModulesConfig = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.bootstrap.selectedModulesConfig = data
+    })
   }
 
   async setGuiTheme (data: SettingsData['gui']['theme']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.gui.theme = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.gui.theme = data
+    })
   }
 
   async setGuiMode (data: SettingsData['gui']['mode']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.gui.mode = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.gui.mode = data
+    })
   }
 
   async setGuiUnlockedModes (data: SettingsData['gui']['unlockedModes']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.gui.unlockedModes = Array.from(new Set(data.filter((mode): mode is string => typeof mode === 'string')))
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.gui.unlockedModes = Array.from(new Set(data.filter((mode): mode is string => typeof mode === 'string')))
+    })
   }
 
-
-
   async setExecutionModuleToRun (data: SettingsData['execution']['moduleToRun']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.execution.moduleToRun = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.execution.moduleToRun = data
+    })
   }
 
   async setScheduleEnabled (data: SettingsData['schedule']['enabled']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.schedule.enabled = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.schedule.enabled = data
+    })
   }
 
   async setScheduleStartTime (data: SettingsData['schedule']['startTime']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.schedule.startTime = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.schedule.startTime = data
+    })
   }
 
   async setScheduleEndTime (data: SettingsData['schedule']['endTime']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.schedule.endTime = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.schedule.endTime = data
+    })
   }
 
   async setScheduleModules (data: SettingsData['schedule']['modules']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    this.data.schedule.modules = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      settings.schedule.modules = data
+    })
   }
 
   async setScheduleIntervals (data: SettingsData['schedule']['intervals']) {
-    if (!this.loaded) {
-      await this.load()
-    }
-
-    validateScheduleIntervalsNoOverlap(data)
-    this.data.schedule.intervals = data
-    await this.save()
-    this.settingsChangedEmiter.emit('settingsChanged', this.data)
+    await this.update((settings) => {
+      validateScheduleIntervalsNoOverlap(data)
+      settings.schedule.intervals = data
+    })
   }
 }
 

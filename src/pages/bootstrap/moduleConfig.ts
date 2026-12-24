@@ -37,7 +37,10 @@ function selectRandomModuleWithWeight (): ModuleName {
 
 async function installModule (moduleName: ModuleName, mhddosProxyConfig: MHDDOSProxyConfig, distressConfig: DistressConfig, callback: (progress: InstallProgress) => void) {
   const versions = await window.modulesAPI.getAllVersions(moduleName)
-  const tag = versions[0].tag
+  const tag = versions[0]?.tag
+  if (!tag) {
+    throw new Error(`No versions available for ${moduleName}`)
+  }
   let installationError: string | undefined
 
   await window.modulesAPI.installVersion(moduleName, tag, (progress) => {
@@ -75,98 +78,42 @@ async function getDefaultConfigs () {
     return { mhddosProxyConfig, distressConfig } as ret
 }
 
-export async function configureGovernmentAgencyPreset (callback: (progress: InstallProgress) => void) {
-  const { mhddosProxyConfig, distressConfig } = await getDefaultConfigs()
-
-  distressConfig.concurrency = 212
-  mhddosProxyConfig.copies = 1
-  mhddosProxyConfig.threads = 160
-
-  const moduleName = selectRandomModuleWithWeight()
-  await installModule(moduleName, mhddosProxyConfig, distressConfig, callback)
-  await window.executionEngineAPI.setModuleToRun(moduleName)
-  await window.executionEngineAPI.startModule()
-  await window.settingsAPI.system.setAutoUpdate(true)
-  await window.settingsAPI.system.setStartOnBoot(true)
-  await window.settingsAPI.system.setHideInTray(true)
+interface PresetOverrides {
+  distressConcurrency?: number
+  mhddosCopies?: number
+  mhddosThreads?: number
 }
 
-export async function configureLaptopPreset (callback: (progress: InstallProgress) => void) {
-  const { mhddosProxyConfig, distressConfig } = await getDefaultConfigs()
-
-  distressConfig.concurrency = 1280
-  mhddosProxyConfig.copies = 1
-  mhddosProxyConfig.threads = 1024
-
-  const moduleName = selectRandomModuleWithWeight()
-  await installModule(moduleName, mhddosProxyConfig, distressConfig, callback)
-  await window.executionEngineAPI.setModuleToRun(moduleName)
-  await window.executionEngineAPI.startModule()
-  await window.settingsAPI.system.setAutoUpdate(true)
-  await window.settingsAPI.system.setStartOnBoot(true)
-  await window.settingsAPI.system.setHideInTray(true)
-}
-
-export async function configureComfortPreset (callback: (progress: InstallProgress) => void) {
-  const { mhddosProxyConfig, distressConfig } = await getDefaultConfigs()
-
-  distressConfig.concurrency = 1512
-  mhddosProxyConfig.copies = 1
-  mhddosProxyConfig.threads = 1280
-
-  const moduleName = selectRandomModuleWithWeight()
-  await installModule(moduleName, mhddosProxyConfig, distressConfig, callback)
-  await window.executionEngineAPI.setModuleToRun(moduleName)
-  await window.executionEngineAPI.startModule()
-  await window.settingsAPI.system.setAutoUpdate(true)
-  await window.settingsAPI.system.setStartOnBoot(true)
-  await window.settingsAPI.system.setHideInTray(true)
-}
-
-export async function configureNormalPreset (callback: (progress: InstallProgress) => void) {
-  const { mhddosProxyConfig, distressConfig } = await getDefaultConfigs()
-
-  const moduleName = selectRandomModuleWithWeight()
-  await installModule(moduleName, mhddosProxyConfig, distressConfig, callback)
-  await window.executionEngineAPI.setModuleToRun(moduleName)
-  await window.executionEngineAPI.startModule()
-  await window.settingsAPI.system.setAutoUpdate(true)
-  await window.settingsAPI.system.setStartOnBoot(true)
-  await window.settingsAPI.system.setHideInTray(true)
-}
-
-export async function configureMaxPreset (callback: (progress: InstallProgress) => void) {
-  const { mhddosProxyConfig, distressConfig } = await getDefaultConfigs()
-
-  distressConfig.concurrency = 65534
-  mhddosProxyConfig.copies = 0
-  mhddosProxyConfig.threads = 0
-
-  const moduleName = selectRandomModuleWithWeight()
-  await installModule(moduleName, mhddosProxyConfig, distressConfig, callback)
-  await window.executionEngineAPI.setModuleToRun(moduleName)
-  await window.executionEngineAPI.startModule()
-  await window.settingsAPI.system.setAutoUpdate(true)
-  await window.settingsAPI.system.setStartOnBoot(true)
-  await window.settingsAPI.system.setHideInTray(true)
+const PRESETS: Record<Preset, PresetOverrides> = {
+  [Preset.GOVERNMENT_AGENCY]: { distressConcurrency: 212, mhddosCopies: 1, mhddosThreads: 160 },
+  [Preset.LAPTOP]: { distressConcurrency: 1280, mhddosCopies: 1, mhddosThreads: 1024 },
+  [Preset.COMFORT]: { distressConcurrency: 1512, mhddosCopies: 1, mhddosThreads: 1280 },
+  [Preset.NORMAL]: {},
+  [Preset.MAX]: { distressConcurrency: 65534, mhddosCopies: 0, mhddosThreads: 0 }
 }
 
 export async function configure (preset: Preset, callback: (progress: InstallProgress) => void) {
-  switch (preset) {
-    case Preset.GOVERNMENT_AGENCY:
-      await configureGovernmentAgencyPreset(callback)
-      break
-    case Preset.LAPTOP:
-      await configureLaptopPreset(callback)
-      break
-    case Preset.COMFORT:
-      await configureComfortPreset(callback)
-      break
-    case Preset.NORMAL:
-      await configureNormalPreset(callback)
-      break
-    case Preset.MAX:
-      await configureMaxPreset(callback)
-      break
+  const overrides = PRESETS[preset]
+  if (!overrides) {
+    throw new Error(`Unknown preset: ${preset}`)
   }
+
+  const { mhddosProxyConfig, distressConfig } = await getDefaultConfigs()
+  if (overrides.distressConcurrency !== undefined) {
+    distressConfig.concurrency = overrides.distressConcurrency
+  }
+  if (overrides.mhddosCopies !== undefined) {
+    mhddosProxyConfig.copies = overrides.mhddosCopies
+  }
+  if (overrides.mhddosThreads !== undefined) {
+    mhddosProxyConfig.threads = overrides.mhddosThreads
+  }
+
+  const moduleName = selectRandomModuleWithWeight()
+  await installModule(moduleName, mhddosProxyConfig, distressConfig, callback)
+  await window.executionEngineAPI.setModuleToRun(moduleName)
+  await window.executionEngineAPI.startModule()
+  await window.settingsAPI.system.setAutoUpdate(true)
+  await window.settingsAPI.system.setStartOnBoot(true)
+  await window.settingsAPI.system.setHideInTray(true)
 }

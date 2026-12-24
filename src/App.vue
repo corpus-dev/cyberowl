@@ -29,7 +29,7 @@ onMounted(async () => {
 })
 
 watch(
-  () => [appearanceStore.themeId, appearanceStore.modeId],
+  () => appearanceStore.themeId,
   () => {
     appearanceStore.applyRuntimeAppearance($q.dark)
   }

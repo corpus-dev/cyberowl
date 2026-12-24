@@ -2,7 +2,7 @@ import { ModuleName } from 'app/lib/module/module'
 import { ExecutionEngine } from './engine'
 import { Settings, ScheduleInterval } from './settings'
 
-function parseTime (time: string): number | null {
+export function parseTime (time: string): number | null {
   const parts = time.split(':')
   if (parts.length !== 2) {
     return null
@@ -35,7 +35,7 @@ function getPreviousWeekDay (day: number): number {
   return day === 0 ? 6 : day - 1
 }
 
-function isIntervalActive (now: Date, interval: ScheduleInterval): boolean {
+export function isIntervalActive (now: Date, interval: ScheduleInterval): boolean {
   if (process.platform === 'darwin' && interval.module === 'MHDDOS_PROXY') {
     return false
   }

@@ -29,7 +29,7 @@ export function handleUpdater (settings: Settings, executionEngine: ExecutionEng
 
     try {
       const fileStats = await fs.promises.stat(event.downloadedFile)
-      const appUpdateConfigPath = path.join(process.resourcesPath!, 'app-update.yml')
+      const appUpdateConfigPath = process.resourcesPath ? path.join(process.resourcesPath, 'app-update.yml') : ''
       if (fs.existsSync(appUpdateConfigPath)) {
         const yamlContent = await fs.promises.readFile(appUpdateConfigPath, 'utf-8')
         const versionMatch = yamlContent.match(/version:\s*(.+)$/m)

@@ -56,48 +56,44 @@ const BIT_UNITS: Record<Locale, string[]> = {
   'de-DE': ['kbit/s', 'Mbit/s', 'Gbit/s', 'Tbit/s', 'Pbit/s', 'Ebit/s', 'Zbit/s', 'Ybit/s']
 }
 
-export function humanBytesString (bytes: number, dp = 1, locale: Locale = 'en-US'): string {
-  const thresh = 1000
-
-  if (Math.abs(bytes) < thresh) {
-    return bytes + ' ' + BYTE_BASE_UNIT[locale]
-  }
-
-  const units = BYTE_UNITS[locale]
-  let u = -1
-  const r = 10 ** dp
-
-  do {
-    bytes /= thresh
-    ++u
-  } while (
-    Math.round(Math.abs(bytes) * r) / r >= thresh &&
-    u < units.length - 1
-  )
-
-  return bytes.toFixed(dp) + ' ' + units[u]
+function resolveLocale (locale: string): Locale {
+  return locale === 'ua-UA' || locale === 'de-DE' ? locale : 'en-US'
 }
 
-export function humanBitsString (bits: number, dp = 1, locale: Locale = 'en-US'): string {
-  const thresh = 1000
+function formatHumanValue (value: number, dp: number, locale: string, baseUnit: Record<Locale, string>, units: Record<Locale, string[]>): string {
+  const resolvedLocale = resolveLocale(locale)
 
-  if (Math.abs(bits) < thresh) {
-    return bits + ' ' + BIT_BASE_UNIT[locale]
+  if (!Number.isFinite(value)) {
+    return '0 ' + baseUnit[resolvedLocale]
   }
 
-  const units = BIT_UNITS[locale]
+  const thresh = 1000
+  if (Math.abs(value) < thresh) {
+    return value + ' ' + baseUnit[resolvedLocale]
+  }
+
+  const unitList = units[resolvedLocale]
+  let scaled = value
   let u = -1
   const r = 10 ** dp
 
   do {
-    bits /= thresh
+    scaled /= thresh
     ++u
   } while (
-    Math.round(Math.abs(bits) * r) / r >= thresh &&
-    u < units.length - 1
+    Math.round(Math.abs(scaled) * r) / r >= thresh &&
+    u < unitList.length - 1
   )
 
-  return bits.toFixed(dp) + ' ' + units[u]
+  return scaled.toFixed(dp) + ' ' + unitList[u]
+}
+
+export function humanBytesString (bytes: number, dp = 1, locale = 'en-US'): string {
+  return formatHumanValue(bytes, dp, locale, BYTE_BASE_UNIT, BYTE_UNITS)
+}
+
+export function humanBitsString (bits: number, dp = 1, locale = 'en-US'): string {
+  return formatHumanValue(bits, dp, locale, BIT_BASE_UNIT, BIT_UNITS)
 }
 
 export function isSameDay (ts1: number, ts2: number): boolean {
@@ -115,6 +111,16 @@ export function formatUptime (startTime: number): string {
   const minutes = Math.floor((totalSeconds % 3600) / 60)
   const seconds = totalSeconds % 60
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+export function parseTrafficValue (value: unknown): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : 0
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    return convertTrafficValueToBytes(value)
+  }
+  return 0
 }
 
 export function convertTrafficValueToBytes (value: string, asBitrate = false): number {

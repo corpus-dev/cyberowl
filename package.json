@@ -17,7 +17,11 @@
     "lintfix": "eslint --fix --ext .js,.ts,.vue ./",
     "dev": "./node_modules/.bin/quasar dev -m electron",
     "build": "quasar build",
-    "smoke:stability": "node_modules/.bin/tsc -p tsconfig.smoke.json && node .tmp-smoke/scripts/smoke/stability-smoke.js"
+    "test": "vitest run",
+    "typecheck": "node_modules/.bin/tsc -p tsconfig.smoke.json --noEmit",
+    "smoke:stability": "node_modules/.bin/tsc -p tsconfig.smoke.json && node .tmp-smoke/scripts/smoke/stability-smoke.js",
+    "smoke:security": "node_modules/.bin/tsc -p tsconfig.smoke.json && node .tmp-smoke/scripts/smoke/security-smoke.js",
+    "smoke": "yarn smoke:stability && yarn smoke:security"
   },
   "dependencies": {
     "@quasar/cli": "^4.0.0",

@@ -47,11 +47,10 @@ const { login, error, apiKeyEmpty, hasData } = useCorpusStats()
 async function loadId () {
   const settings = await window.settingsAPI.get()
   if (settings.corpus.uuid !== '') {
-    uuid.value = settings.corpus.uuid
-    uuid.value =
-      uuid.value.substr(0, 1) +
-      '...' +
-      uuid.value.substr(uuid.value.length - 3, uuid.value.length)
+    const rawUuid = settings.corpus.uuid
+    uuid.value = rawUuid.length > 4 ? rawUuid.slice(0, 1) + '...' + rawUuid.slice(-3) : rawUuid
+  } else {
+    uuid.value = 'NOT CONFIGURED'
   }
 
   if (settings.corpus.uuid !== '' && settings.corpus.apiKey !== '') {

@@ -4,7 +4,8 @@ import {
   humanBitsString,
   isSameDay,
   formatUptime,
-  convertTrafficValueToBytes
+  convertTrafficValueToBytes,
+  parseTrafficValue
 } from './trafficUnits'
 
 describe('humanBytesString', () => {
@@ -61,6 +62,17 @@ describe('humanBytesString', () => {
   it('defaults to en-US', () => {
     expect(humanBytesString(500)).toBe('500 B')
   })
+
+  it('renders non-finite values as zero instead of NaN', () => {
+    expect(humanBytesString(Number.NaN)).toBe('0 B')
+    expect(humanBytesString(Number.POSITIVE_INFINITY)).toBe('0 B')
+    expect(humanBytesString(Number.NEGATIVE_INFINITY, 1, 'ua-UA')).toBe('0 \u0411')
+  })
+
+  it('caps at the largest unit for very large values', () => {
+    expect(humanBytesString(1e24)).toBe('1.0 YB')
+    expect(humanBytesString(1e27)).toBe('1000.0 YB')
+  })
 })
 
 describe('humanBitsString', () => {
@@ -96,6 +108,11 @@ describe('humanBitsString', () => {
     expect(humanBitsString(500, 1, 'de-DE')).toBe('500 bit/s')
     expect(humanBitsString(1500, 1, 'de-DE')).toBe('1.5 kbit/s')
     expect(humanBitsString(1048576, 1, 'de-DE')).toBe('1.0 Mbit/s')
+  })
+
+  it('renders non-finite values as zero instead of NaN', () => {
+    expect(humanBitsString(Number.NaN)).toBe('0 b/s')
+    expect(humanBitsString(Number.POSITIVE_INFINITY, 1, 'de-DE')).toBe('0 bit/s')
   })
 })
 
@@ -204,5 +221,26 @@ describe('convertTrafficValueToBytes', () => {
 
   it('parses Distress bps field with bitrate flag', () => {
     expect(convertTrafficValueToBytes('236.371Mb', true)).toBe(29546375)
+  })
+})
+
+describe('parseTrafficValue', () => {
+  it('passes finite numbers through', () => {
+    expect(parseTrafficValue(123456)).toBe(123456)
+    expect(parseTrafficValue(Number.NaN)).toBe(0)
+    expect(parseTrafficValue(Number.POSITIVE_INFINITY)).toBe(0)
+  })
+
+  it('parses backend traffic strings instead of returning NaN', () => {
+    expect(parseTrafficValue('123456')).toBe(123456)
+    expect(parseTrafficValue('1.23 GB')).toBe(1230000000)
+    expect(parseTrafficValue('46.7 Mbit/s')).toBe(5837500)
+  })
+
+  it('returns 0 for missing or empty values', () => {
+    expect(parseTrafficValue(undefined)).toBe(0)
+    expect(parseTrafficValue(null)).toBe(0)
+    expect(parseTrafficValue('')).toBe(0)
+    expect(parseTrafficValue('   ')).toBe(0)
   })
 })

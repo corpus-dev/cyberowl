@@ -304,7 +304,7 @@ async function setConfig () {
     selectedVersion: configSelectedVersion.value || undefined,
     autoUpdate: configAutoUpdate.value,
     concurrency: Number(configConcurrency.value),
-    executableArguments: configExecutableArguments.value.split(' '),
+    executableArguments: configExecutableArguments.value.split(' ').filter((arg) => arg !== ''),
     useMyIP: Number(configUseMyIP.value),
     useTor: Number(configTorConnections.value),
     DisableUDPFlood: configDisableUDPFlood.value,

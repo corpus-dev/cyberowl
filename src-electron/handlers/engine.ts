@@ -50,6 +50,20 @@ function createDefaultState (): State {
   }
 }
 
+function parseEngineState (parsed: Partial<State>): State {
+  return {
+    ...createDefaultState(),
+    ...parsed,
+    executionLog: Array.isArray(parsed.executionLog) ? parsed.executionLog : [],
+    stdOut: Array.isArray(parsed.stdOut) ? parsed.stdOut : [],
+    stdErr: Array.isArray(parsed.stdErr) ? parsed.stdErr : [],
+    statistics: Array.isArray(parsed.statistics) ? parsed.statistics : [],
+    statisticsTotals: parsed.statisticsTotals && typeof parsed.statisticsTotals.totalBytesSent === 'number'
+      ? parsed.statisticsTotals
+      : { totalBytesSent: 0 }
+  }
+}
+
 export class ExecutionEngine {
   private webContentsDestroyCleanupRegistered = new WeakSet<WebContents>()
 
@@ -378,33 +392,11 @@ export class ExecutionEngine {
     if (this.state === undefined) {
       try {
         const configString = await fs.promises.readFile(ExecutionEngine.stateFilePath, 'utf8')
-        const parsed = JSON.parse(configString) as Partial<State>
-        this.state = {
-          ...createDefaultState(),
-          ...parsed,
-          executionLog: Array.isArray(parsed.executionLog) ? parsed.executionLog : [],
-          stdOut: Array.isArray(parsed.stdOut) ? parsed.stdOut : [],
-          stdErr: Array.isArray(parsed.stdErr) ? parsed.stdErr : [],
-          statistics: Array.isArray(parsed.statistics) ? parsed.statistics : [],
-          statisticsTotals: parsed.statisticsTotals && typeof parsed.statisticsTotals.totalBytesSent === 'number'
-            ? parsed.statisticsTotals
-            : { totalBytesSent: 0 }
-        }
+        this.state = parseEngineState(JSON.parse(configString) as Partial<State>)
       } catch {
         try {
           const backupString = await fs.promises.readFile(ExecutionEngine.stateBackupFilePath, 'utf8')
-          const parsed = JSON.parse(backupString) as Partial<State>
-          this.state = {
-            ...createDefaultState(),
-            ...parsed,
-            executionLog: Array.isArray(parsed.executionLog) ? parsed.executionLog : [],
-            stdOut: Array.isArray(parsed.stdOut) ? parsed.stdOut : [],
-            stdErr: Array.isArray(parsed.stdErr) ? parsed.stdErr : [],
-            statistics: Array.isArray(parsed.statistics) ? parsed.statistics : [],
-            statisticsTotals: parsed.statisticsTotals && typeof parsed.statisticsTotals.totalBytesSent === 'number'
-              ? parsed.statisticsTotals
-              : { totalBytesSent: 0 }
-          }
+          this.state = parseEngineState(JSON.parse(backupString) as Partial<State>)
           console.warn('[ExecutionEngine] Recovered state from backup file')
           this.logEvent('warn', 'state-recovered-from-backup')
           await this.setState(this.state)
@@ -415,7 +407,9 @@ export class ExecutionEngine {
       }
     }
 
-    this.state.appStartTime = Date.now()
+    if (typeof this.state.appStartTime !== 'number' || !Number.isFinite(this.state.appStartTime)) {
+      this.state.appStartTime = Date.now()
+    }
 
     if (this.state.statisticsTotals === undefined) {
       this.state.statisticsTotals = { totalBytesSent: 0 }

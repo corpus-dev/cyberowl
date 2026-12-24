@@ -3,7 +3,9 @@ name: Build and publish electron app
 on:
   push:
     branches:
-      - master
+      - main
+    tags:
+      - '*'
   workflow_dispatch:
 
 jobs:

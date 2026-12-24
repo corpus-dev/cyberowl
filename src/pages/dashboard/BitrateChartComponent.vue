@@ -340,16 +340,16 @@ const chartOptions = computed(() => {
           })
       },
       y: {
-          formatter: (value: number, ctx: { seriesIndex?: number, dataPointIndex?: number }) => {
-            const current = Math.max(0, value)
-            if (ctx?.seriesIndex === 0) {
-              const i = ctx?.dataPointIndex ?? -1
-              const prev = i > 0 ? displayedBitratePoints.value[i - 1]?.[1] ?? current : current
-              const delta = current - prev
-              const sign = delta > 0 ? '+' : ''
-              return `${humanBitsString(current * 8, 1, locale.value)} (${sign}${humanBitsString(delta * 8, 1, locale.value)})`
-            }
-            return humanBitsString(current * 8, 1, locale.value)
+        formatter: (value: number, ctx: { seriesIndex?: number, dataPointIndex?: number }) => {
+          const current = Math.max(0, value)
+          if (ctx?.seriesIndex === 0) {
+            const i = ctx?.dataPointIndex ?? -1
+            const prev = i > 0 ? displayedBitratePoints.value[i - 1]?.[1] ?? current : current
+            const delta = current - prev
+            const sign = delta > 0 ? '+' : ''
+            return `${humanBitsString(current * 8, 1, locale.value)} (${sign}${humanBitsString(delta * 8, 1, locale.value)})`
+          }
+          return humanBitsString(current * 8, 1, locale.value)
         }
       }
     },
@@ -378,9 +378,10 @@ function pruneOldData () {
 
 async function loadInitialState () {
   const state = await window.executionEngineAPI.getState()
-  state.statistics.sort((a, b) => a.timestamp - b.timestamp)
-  rawPoints.value = state.statistics.map((s) => [s.timestamp, Math.round(s.currentSendBitrate)])
-  executionEvents.value = state.executionLog
+  rawPoints.value = [...state.statistics]
+    .sort((a, b) => a.timestamp - b.timestamp)
+    .map((s) => [s.timestamp, Math.round(s.currentSendBitrate)])
+  executionEvents.value = [...state.executionLog]
     .filter((entry) => entry.type === 'STARTED' || entry.type === 'STOPPED' || entry.type === 'ERROR')
     .sort((a, b) => a.timestamp - b.timestamp)
   pruneOldData()
@@ -419,28 +420,46 @@ function resumeLiveUpdates () {
       rawPoints.value.push([stat.timestamp || Date.now(), Math.round(stat.currentSendBitrate)])
     }
     pendingStatistics.value = []
+    rawPoints.value.sort((a, b) => a[0] - b[0])
   }
   if (pendingExecutionEvents.value.length > 0) {
     executionEvents.value.push(...pendingExecutionEvents.value)
     pendingExecutionEvents.value = []
+    executionEvents.value.sort((a, b) => a.timestamp - b.timestamp)
   }
   nowTs.value = Date.now()
   pruneOldData()
 }
 
+let isMounted = true
+
 onMounted(async () => {
-  await loadInitialState()
+  isMounted = true
+  try {
+    await loadInitialState()
+  } catch (error) {
+    console.warn('[BitrateChart] Failed to load initial state', error)
+  }
+  if (!isMounted) {
+    return
+  }
   chartTick = window.setInterval(() => {
-    if (!isFrozen.value && !document.hidden) {
-      nowTs.value = Date.now()
+    if (!isMounted || isFrozen.value || document.hidden) {
+      return
     }
+    nowTs.value = Date.now()
   }, 1000)
-  await window.executionEngineAPI.listenForStatistics(onStatisticsUpdate)
-  await window.executionEngineAPI.listenForExecutionLog(onExecutionLogUpdate)
-  document.addEventListener('visibilitychange', onVisibilityChange)
+  await Promise.all([
+    window.executionEngineAPI.listenForStatistics(onStatisticsUpdate),
+    window.executionEngineAPI.listenForExecutionLog(onExecutionLogUpdate)
+  ])
+  if (isMounted) {
+    document.addEventListener('visibilitychange', onVisibilityChange)
+  }
 })
 
 onUnmounted(() => {
+  isMounted = false
   if (chartTick !== undefined) {
     clearInterval(chartTick)
     chartTick = undefined

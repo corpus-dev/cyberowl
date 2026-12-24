@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, nativeTheme } from 'electron'
+import { app, BrowserWindow, dialog, nativeTheme, shell } from 'electron'
 import type { App } from 'electron'
 import path from 'path'
 import os from 'os'
@@ -27,11 +27,11 @@ if (platform === 'win32') {
 
 try {
   if (platform === 'win32' && nativeTheme.shouldUseDarkColors === true) {
-    require('fs').unlinkSync(
+    fs.unlinkSync(
       path.join(app.getPath('userData'), 'DevTools Extensions')
     )
   }
-} catch (_) {}
+} catch {}
 
 let mainWindow: BrowserWindow | undefined
 let isRecoveringRenderer = false
@@ -255,9 +255,39 @@ function createWindow () {
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
       preload: path.resolve(__dirname, preloadPath)
     },
     show: false
+  })
+
+  const isAllowedNavigation = (url: string) => {
+    if (url === appUrl) {
+      return true
+    }
+    if (appUrl.startsWith('http://') || appUrl.startsWith('https://')) {
+      try {
+        return new URL(url).origin === new URL(appUrl).origin
+      } catch {
+        return false
+      }
+    }
+    return url.startsWith('file://')
+  }
+
+  createdWindow.webContents.on('will-navigate', (event, url) => {
+    if (!isAllowedNavigation(url)) {
+      event.preventDefault()
+      logMainProcessEvent('warn', 'blocked-navigation', { url })
+    }
+  })
+
+  createdWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      void shell.openExternal(url)
+    }
+    return { action: 'deny' }
   })
   mainWindow = createdWindow
   const createdAt = Date.now()

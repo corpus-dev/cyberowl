@@ -20,7 +20,7 @@ export interface GetUserStatsResponse {
 
 export async function getUserStats (params: GetUserStatsRequest): Promise<GetUserStatsResponse> {
   try {
-    const statsResponse = await electronNetFetch(`${BASE_URL}/user/get-user-stats?apiKey=${encodeURI(params.apiKey)}`)
+    const statsResponse = await electronNetFetch(`${BASE_URL}/user/get-user-stats?apiKey=${encodeURIComponent(params.apiKey)}`)
     if (statsResponse.status !== 200) {
       return {
         success: false,
@@ -168,6 +168,14 @@ export interface TransformedTrafficStatsResponse {
 
 async function parseTrafficResponse (response: Awaited<ReturnType<typeof electronNetFetch>>): Promise<TrafficStatsResponse> {
   const body = await response.text()
+  if (response.status !== 200) {
+    return {
+      success: false,
+      error: `Bad status code: ${response.status}. Body: ${body}`,
+      errorType: 'BAD_STATUS_CODE',
+      data: null
+    }
+  }
   try {
     const json = JSON.parse(body) as { success: boolean; error?: string; data?: RawTrafficData }
     if (!json.success) {
@@ -194,9 +202,9 @@ async function parseTrafficResponse (response: Awaited<ReturnType<typeof electro
   }
 }
 
-export async function getUserTraffic (params: GetUserStatsRequest): Promise<TrafficStatsResponse> {
+async function fetchUserTraffic (path: 'all' | 'day' | 'week' | 'month', params: GetUserStatsRequest): Promise<TrafficStatsResponse> {
   try {
-    const response = await electronNetFetch(`${BASE_URL}/user/traffic/all?apiKey=${encodeURI(params.apiKey)}`)
+    const response = await electronNetFetch(`${BASE_URL}/user/traffic/${path}?apiKey=${encodeURIComponent(params.apiKey)}`)
     return await parseTrafficResponse(response)
   } catch (err) {
     return {
@@ -206,46 +214,20 @@ export async function getUserTraffic (params: GetUserStatsRequest): Promise<Traf
       data: null
     }
   }
+}
+
+export async function getUserTraffic (params: GetUserStatsRequest): Promise<TrafficStatsResponse> {
+  return await fetchUserTraffic('all', params)
 }
 
 export async function getUserTrafficDay (params: GetUserStatsRequest): Promise<TrafficStatsResponse> {
-  try {
-    const response = await electronNetFetch(`${BASE_URL}/user/traffic/day?apiKey=${encodeURI(params.apiKey)}`)
-    return await parseTrafficResponse(response)
-  } catch (err) {
-    return {
-      success: false,
-      errorType: 'REQUEST_FAILED',
-      error: String(err),
-      data: null
-    }
-  }
+  return await fetchUserTraffic('day', params)
 }
 
 export async function getUserTrafficWeek (params: GetUserStatsRequest): Promise<TrafficStatsResponse> {
-  try {
-    const response = await electronNetFetch(`${BASE_URL}/user/traffic/week?apiKey=${encodeURI(params.apiKey)}`)
-    return await parseTrafficResponse(response)
-  } catch (err) {
-    return {
-      success: false,
-      errorType: 'REQUEST_FAILED',
-      error: String(err),
-      data: null
-    }
-  }
+  return await fetchUserTraffic('week', params)
 }
 
 export async function getUserTrafficMonth (params: GetUserStatsRequest): Promise<TrafficStatsResponse> {
-  try {
-    const response = await electronNetFetch(`${BASE_URL}/user/traffic/month?apiKey=${encodeURI(params.apiKey)}`)
-    return await parseTrafficResponse(response)
-  } catch (err) {
-    return {
-      success: false,
-      errorType: 'REQUEST_FAILED',
-      error: String(err),
-      data: null
-    }
-  }
+  return await fetchUserTraffic('month', params)
 }

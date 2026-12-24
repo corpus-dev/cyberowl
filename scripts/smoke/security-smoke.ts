@@ -57,7 +57,6 @@ async function testStabilityLogWrite () {
 async function testAssetIntegrityVerification () {
   const baseDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cyberowl-integrity-smoke-'))
   const testFile = path.join(baseDir, 'test.asset')
-  const expectedHash = 'abc123'
 
   await fs.promises.writeFile(testFile, 'test content for integrity verification')
 
@@ -112,7 +111,7 @@ provider: github`)
   const yamlContent = await fs.promises.readFile(configPath, 'utf-8')
   const versionMatch = yamlContent.match(/version:\s*(.+)$/m)
   assert.notStrictEqual(versionMatch, null)
-  assert.strictEqual(versionMatch![1].trim(), '2.0.0')
+  assert.strictEqual(versionMatch?.[1]?.trim(), '2.0.0')
 }
 
 async function testStabilityLogRotation () {

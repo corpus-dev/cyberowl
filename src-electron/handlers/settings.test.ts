@@ -91,6 +91,71 @@ describe('Settings window bounds', () => {
   })
 })
 
+describe('Settings setters', () => {
+  let testDir: string
+
+  beforeEach(async () => {
+    testDir = createTestDir()
+    mockAppDataPath.current = testDir
+    await fs.promises.mkdir(testDir, { recursive: true })
+  })
+
+  afterEach(async () => {
+    mockAppDataPath.current = ''
+    await fs.promises.rm(testDir, { recursive: true, force: true })
+  })
+
+  it('persists simple system settings', async () => {
+    const settings = new Settings()
+    await settings.setSystemAutoUpdate(false)
+    await settings.setSystemHideInTray(true)
+
+    const reloaded = new Settings()
+    const data = await reloaded.getData()
+    expect(data.system.autoUpdate).toBe(false)
+    expect(data.system.hideInTray).toBe(true)
+  })
+
+  it('falls back to en-US for an unknown language', async () => {
+    const settings = new Settings()
+    await settings.setSystemLanguage('fr-FR' as 'en-US')
+
+    const data = await settings.getData()
+    expect(data.system.language).toBe('en-US')
+  })
+
+  it('deduplicates and filters unlocked modes', async () => {
+    const settings = new Settings()
+    await settings.setGuiUnlockedModes(['matrix', 'matrix', 42 as unknown as string, 'dark'])
+
+    const data = await settings.getData()
+    expect(data.gui.unlockedModes).toEqual(['matrix', 'dark'])
+  })
+
+  it('rejects overlapping schedule intervals without overwriting stored ones', async () => {
+    const settings = new Settings()
+    const original = await settings.getData()
+    await expect(settings.setScheduleIntervals([
+      { startTime: '07:30', endTime: '12:00', days: [1], module: 'DISTRESS' },
+      { startTime: '11:00', endTime: '13:00', days: [1], module: 'DISTRESS' }
+    ])).rejects.toThrow('overlap')
+
+    const data = await settings.getData()
+    expect(data.schedule.intervals).toEqual(original.schedule.intervals)
+  })
+
+  it('accepts overlapping clock ranges on disjoint days', async () => {
+    const settings = new Settings()
+    await settings.setScheduleIntervals([
+      { startTime: '07:30', endTime: '12:00', days: [1], module: 'DISTRESS' },
+      { startTime: '11:00', endTime: '13:00', days: [2], module: 'DISTRESS' }
+    ])
+
+    const data = await settings.getData()
+    expect(data.schedule.intervals).toHaveLength(2)
+  })
+})
+
 describe('Settings backward compatibility', () => {
   let testDir: string
 

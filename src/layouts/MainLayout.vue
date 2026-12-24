@@ -34,28 +34,27 @@
           <img src="~assets/icon.png" class="app-logo" alt="Cyber Owl" />
         </div>
 
-        <div class="row app-nav-list">
-          <div
+        <q-list class="app-nav-list">
+          <q-item
             v-for="page of pages"
             :key="page.name"
-            class="row fit"
+            clickable
+            v-ripple
+            :aria-current="($route.name as string).startsWith(page.name) ? 'page' : undefined"
+            :class="[
+              'app-nav-item',
+              ($route.name as string).startsWith(page.name) ? 'app-nav-item--active' : ''
+            ]"
             @click="goToPage(page.page)"
           >
-            <div
-              class="col app-nav-active-rail"
-              v-if="($route.name as string).startsWith(page.name)"
-            ></div>
-            <div
-              :class="[
-                'col text-subtitle1 text-bold q-pl-md selectable_menu app-nav-item',
-                ($route.name as string).startsWith(page.name) ? 'app-nav-item--active' : ''
-              ]"
-            >
-              <q-icon size="xs" :name="page.icon" class="q-mr-xs"></q-icon>
-              {{ $t(page.title) }}
-            </div>
-          </div>
-        </div>
+            <q-item-section avatar>
+              <q-icon size="xs" :name="page.icon"></q-icon>
+            </q-item-section>
+            <q-item-section>
+              <q-item-label class="text-subtitle1 text-bold">{{ $t(page.title) }}</q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-list>
         <div class="app-control-wrap">
           <SystemControlStatusComponent />
         </div>
@@ -130,11 +129,6 @@ async function goToPage (page: string) {
 </script>
 
 <style lang="scss" scoped>
-.selectable_menu:hover {
-  background-color: var(--app-nav-hover-bg);
-  cursor: pointer;
-}
-
 .app-shell-header {
   background:
     linear-gradient(90deg, var(--app-shell-surface-strong), var(--app-shell-surface));
@@ -174,8 +168,6 @@ async function goToPage (page: string) {
 .app-nav-item {
   color: var(--app-shell-text);
   min-height: 36px;
-  display: flex;
-  align-items: center;
   border-bottom: 1px solid var(--app-nav-border);
   transition: background-color 0.18s ease, color 0.18s ease;
 }
@@ -194,13 +186,6 @@ async function goToPage (page: string) {
 
 .app-nav-list {
   border-top: 1px solid var(--app-nav-border);
-}
-
-.app-nav-active-rail {
-  max-width: 6px;
-  background: var(--app-accent-warm);
-  border-bottom: 1px solid var(--app-nav-border);
-  box-shadow: 0 0 14px rgba(194, 143, 44, 0.45);
 }
 
 .app-logo {

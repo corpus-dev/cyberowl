@@ -129,7 +129,7 @@
                 </q-item>
             </q-list>
             <q-stepper-navigation class="row q-col-gutter-sm">
-                <q-btn @click="step = 2" color="primary" :label="$t('bootstrap.data.backButton')" class="q-mr-sm col-12 col-sm-auto q-mb-sm" outline />
+                <q-btn @click="step = 3" color="primary" :label="$t('bootstrap.data.backButton')" class="q-mr-sm col-12 col-sm-auto q-mb-sm" outline />
             <q-btn @click="finishModuleStep" color="primary" :label="$t('bootstrap.data.continueButton')" class="col-12 col-sm q-mb-sm" outline />
             </q-stepper-navigation>
         </q-step>
@@ -216,10 +216,20 @@ async function moduleInstalledSuccessfully () {
   doneDialog.value = true
 }
 
+const STEP_BY_BOOTSTRAP_STEP: Record<string, number> = {
+  LANGUAGE: 1,
+  DATA_FOLDER: 2,
+  CORPUS_UUID: 3,
+  MODULES_CONFIGURATION: 4
+}
+
 async function loadSettings () {
   const settings = await window.settingsAPI.get()
   dataFolder.value = settings.modules.dataPath
   corpusUUID.value = settings.corpus.uuid
+  if (settings.bootstrap.step !== 'DONE') {
+    step.value = STEP_BY_BOOTSTRAP_STEP[settings.bootstrap.step] ?? 1
+  }
 }
 
 onMounted(async () => {

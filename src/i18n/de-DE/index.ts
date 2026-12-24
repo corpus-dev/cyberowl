@@ -206,6 +206,7 @@ export default {
     themeLight: 'Hell',
     themeDark: 'Dunkel',
     darkMode: 'Dunkelmodus',
+    matrixMode: 'Matrix-Modus',
     autoUpdates: 'Automatische Updates',
     autoUpdatesDescription: 'Die Anwendung automatisch auf die letzte Version aktualisieren.',
     autoStartup: 'Autostart',
@@ -224,6 +225,7 @@ export default {
     deleteStatistics: 'Statistiken l\u00f6schen',
     deleteModulesCache: 'Modulcache l\u00f6schen',
     deleteAllTheData: 'Werkseinstellungen',
+    dataDeleted: 'Daten erfolgreich gelöscht',
     diagnostics: {
       title: 'Diagnose',
       description: 'Dienstwerkzeuge zur Fehlersuche.',

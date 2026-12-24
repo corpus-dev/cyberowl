@@ -18,7 +18,6 @@
         class="row q-mt-sm"
         v-ripple
         clickable
-        @click="setModuleEnabled(!moduleEnabled)"
         :disable="selectedModule == null"
       >
         <q-item-section>
@@ -95,12 +94,19 @@ async function setConfig () {
 }
 
 async function setModuleEnabled (enable: boolean) {
-  moduleEnabled.value = enable
   if (enable) {
-    await window.executionEngineAPI.startModule()
+    try {
+      await window.executionEngineAPI.startModule()
+    } catch (error) {
+      console.warn('[ActiveModulePage] Failed to start module', error)
+      moduleEnabled.value = false
+      return
+    }
+    moduleEnabled.value = true
     stdOUT.value = ''
     stdERR.value = ''
   } else {
+    moduleEnabled.value = false
     await window.executionEngineAPI.stopModule()
   }
 }

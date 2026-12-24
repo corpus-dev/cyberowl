@@ -8,7 +8,6 @@
           class=""
           v-ripple
           clickable
-          @click="setSystemAutoUpdate(!systemAutoUpdate)"
         >
           <q-item-section>
             <q-item-label>{{ $t("settings.autoUpdates") }}</q-item-label>
@@ -29,7 +28,6 @@
           class=""
           v-ripple
           clickable
-          @click="setSystemAutoStartup(!systemAutoStartup)"
         >
           <q-item-section>
             <q-item-label>{{ $t("settings.autoStartup") }}</q-item-label>
@@ -50,7 +48,6 @@
           class=""
           v-ripple
           clickable
-          @click="setSystemHideInTray(!systemHideInTray)"
         >
           <q-item-section>
             <q-item-label>{{ $t("settings.hideTray") }}</q-item-label>
@@ -131,9 +128,8 @@
         <span
           >{{ $t("settings.idDescription") }}
           <a
-            href="https://t.me/corps_statistics_bot"
-            target="_blank"
-            rel="noopener noreferrer"
+            class="text-primary cursor-pointer"
+            @click="openURL('https://t.me/corps_statistics_bot')"
             >https://t.me/corps_statistics_bot</a
           >
         </span>
@@ -314,7 +310,7 @@
 import { useQuasar } from 'quasar'
 import LanguageSelectorComponent from './settings/LanguageSelectorComponent.vue'
 
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useAppearanceStore } from 'src/appearance/store'
@@ -391,9 +387,13 @@ async function deleteAllData () {
   deleteAllDataDialog.value = false
 }
 
-const themeOptions = ref<Array<{label: string, value: string}>>([
-  { label: 'Light', value: 'light' },
-  { label: 'Dark', value: 'dark' }
+async function openURL (url: string) {
+  await window.helpersAPI.openURLInBrowser(url)
+}
+
+const themeOptions = computed<Array<{label: string, value: string}>>(() => [
+  { label: t('settings.themeLight'), value: 'light' },
+  { label: t('settings.themeDark'), value: 'dark' }
 ])
 
 const selectedThemeId = ref(appearanceStore.themeId)

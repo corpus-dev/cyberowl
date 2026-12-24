@@ -1,4 +1,5 @@
 import { UserStats, getUserStats, GetUserStatsResponse, getUserTraffic, getUserTrafficDay, getUserTrafficWeek, getUserTrafficMonth, TrafficStats, RawTrafficData, TransformedTrafficStatsResponse } from './api'
+import { parseTrafficValue } from '../utils/trafficUnits'
 
 const USERSTATS_CACHE_UPDATE_INTERVAL = 1000 * 60 * 2 // 2 minutes
 const TRAFFIC_CACHE_UPDATE_INTERVAL = 1000 * 60 * 2 // 2 minutes
@@ -37,7 +38,7 @@ export class CorpusClient {
     if (trafficResponse.success && trafficResponse.data) {
       const mappedStats: UserStats = {
         login: trafficResponse.data.login,
-        totalTraffic: Number(trafficResponse.data.totalTraffic || 0),
+        totalTraffic: parseTrafficValue(trafficResponse.data.totalTraffic),
         createdDate: new Date(trafficResponse.data.createdDate)
       }
 
@@ -92,9 +93,9 @@ export class CorpusClient {
 
     if (all.success && all.data) {
       const periods: TrafficStats['periods'] = {
-        day: this.mapPeriod(day.data, 'day'),
-        week: this.mapPeriod(week.data, 'week'),
-        month: this.mapPeriod(month.data, 'month')
+        day: this.mapPeriod(day.data),
+        week: this.mapPeriod(week.data),
+        month: this.mapPeriod(month.data)
       }
 
       const combined: TrafficStats = this.mapTrafficDataToStats(all.data, periods)
@@ -109,8 +110,13 @@ export class CorpusClient {
     return all as unknown as TransformedTrafficStatsResponse
   }
 
-  async getUserTrafficDay (apiKey: string): Promise<TransformedTrafficStatsResponse> {
-    const response = await getUserTrafficDay({ apiKey })
+  async getUserTrafficByPeriod (period: 'day' | 'week' | 'month', apiKey: string): Promise<TransformedTrafficStatsResponse> {
+    const fetchers = {
+      day: getUserTrafficDay,
+      week: getUserTrafficWeek,
+      month: getUserTrafficMonth
+    }
+    const response = await fetchers[period]({ apiKey })
     if (response.success && response.data) {
       return {
         success: true,
@@ -120,36 +126,22 @@ export class CorpusClient {
       } as TransformedTrafficStatsResponse
     }
     return response as unknown as TransformedTrafficStatsResponse
+  }
+
+  async getUserTrafficDay (apiKey: string): Promise<TransformedTrafficStatsResponse> {
+    return await this.getUserTrafficByPeriod('day', apiKey)
   }
 
   async getUserTrafficWeek (apiKey: string): Promise<TransformedTrafficStatsResponse> {
-    const response = await getUserTrafficWeek({ apiKey })
-    if (response.success && response.data) {
-      return {
-        success: true,
-        error: '',
-        errorType: 'OK',
-        data: this.mapPeriodToStats(response.data)
-      } as TransformedTrafficStatsResponse
-    }
-    return response as unknown as TransformedTrafficStatsResponse
+    return await this.getUserTrafficByPeriod('week', apiKey)
   }
 
   async getUserTrafficMonth (apiKey: string): Promise<TransformedTrafficStatsResponse> {
-    const response = await getUserTrafficMonth({ apiKey })
-    if (response.success && response.data) {
-      return {
-        success: true,
-        error: '',
-        errorType: 'OK',
-        data: this.mapPeriodToStats(response.data)
-      } as TransformedTrafficStatsResponse
-    }
-    return response as unknown as TransformedTrafficStatsResponse
+    return await this.getUserTrafficByPeriod('month', apiKey)
   }
 
   private mapPeriodToStats (data: RawTrafficData): TrafficStats {
-    const period = this.mapPeriod(data, data.period === 'week' || data.period === 'month' ? data.period : 'day')
+    const period = this.mapPeriod(data)
 
     return {
       login: data.login,
@@ -196,7 +188,7 @@ export class CorpusClient {
     }
   }
 
-  private mapPeriod (data: RawTrafficData | null, period: 'day' | 'week' | 'month'): PeriodTrafficStats {
+  private mapPeriod (data: RawTrafficData | null): PeriodTrafficStats {
     if (!data) {
       return this.emptyPeriod()
     }
@@ -205,7 +197,6 @@ export class CorpusClient {
       date: data.periodKey || '',
       week: data.periodKey || '',
       month: data.periodKey || '',
-      period,
       traffic: data.totalTraffic,
       machine: data.machine || 0,
       byTool: this.normalizeTools(data),

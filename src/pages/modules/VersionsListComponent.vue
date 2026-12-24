@@ -39,30 +39,32 @@ const versions = ref([] as Version[])
 const versionsLoadingError = ref('')
 const refreshing = ref(false)
 
-async function refreshVersions () {
-  refreshing.value = true
+async function fetchVersions (refresh: boolean) {
+  if (refresh) {
+    refreshing.value = true
+  } else {
+    loadingVersions.value = true
+  }
   try {
-    versions.value = await window.modulesAPI.refreshVersions(props.moduleName)
+    versions.value = refresh
+      ? await window.modulesAPI.refreshVersions(props.moduleName)
+      : await window.modulesAPI.getAllVersions(props.moduleName)
     emit('update:installedVersions', versions.value.filter(v => v.installed).map(v => v.tag))
     versionsLoadingError.value = ''
   } catch (e) {
     versionsLoadingError.value = String(e)
   } finally {
     refreshing.value = false
+    loadingVersions.value = false
   }
 }
 
+async function refreshVersions () {
+  await fetchVersions(true)
+}
+
 async function loadVersions () {
-  loadingVersions.value = true
-  try {
-    versions.value = await window.modulesAPI.getAllVersions(props.moduleName)
-    emit('update:installedVersions', versions.value.filter(v => v.installed).map(v => v.tag))
-    versionsLoadingError.value = ''
-  } catch (e) {
-    versionsLoadingError.value = String(e)
-  } finally {
-    loadingVersions.value = false
-  }
+  await fetchVersions(false)
 }
 
 const installingVersion = ref(false)
@@ -72,7 +74,6 @@ async function installVersion (versionTag: string) {
   installingVersion.value = true
   try {
     await window.modulesAPI.installVersion(props.moduleName, versionTag, (progress) => {
-      console.log(progress)
       installationStore.supplyProgress({
         module: props.moduleName,
         progress,

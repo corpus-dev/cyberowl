@@ -1,5 +1,4 @@
 export const DEFAULT_THEME_ID = 'light'
-export const DEFAULT_MODE_ID = 'default'
 
 export interface AppearanceThemeDefinition {
   id: string

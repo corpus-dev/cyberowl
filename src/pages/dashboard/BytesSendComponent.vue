@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <q-card flat bordered class="row bg-transparent full-height items-stretch" style="height: 100%;">
     <div class="stat-icon-box">
       <q-icon name="fa-solid fa-arrow-up"></q-icon>

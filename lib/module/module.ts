@@ -13,6 +13,20 @@ import { writeStabilityLog } from '../utils/stabilityLog'
 
 export type ModuleName = 'DISTRESS' | 'MHDDOS_PROXY'
 
+export function isValidVersionTag (tag: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(tag) && !tag.includes('..')
+}
+
+export async function hashFileSha256 (filePath: string): Promise<string> {
+  return await new Promise<string>((resolve, reject) => {
+    const hash = crypto.createHash('sha256')
+    const stream = fs.createReadStream(filePath)
+    stream.on('error', (err) => reject(err))
+    stream.on('data', (chunk) => hash.update(chunk))
+    stream.on('end', () => resolve(hash.digest('hex')))
+  })
+}
+
 export interface Version {
   tag: string;
   name: string;
@@ -127,8 +141,15 @@ export abstract class Module<ConfigType extends BaseConfig> {
   abstract installVersion(versionTag: string): AsyncGenerator<InstallProgress, void, void>
 
   public async uninstallVersion (versionTag: string): Promise<void> {
+    if (!isValidVersionTag(versionTag)) {
+      throw new Error(`Invalid version tag: ${versionTag}`)
+    }
     const installDirectory = await this.getInstallationDirectory()
     await fs.promises.rm(path.join(installDirectory, versionTag), { recursive: true, force: true })
+  }
+
+  protected findAssetName (assetMapping: Array<{ name: string, arch: 'x64' | 'arm64' | 'ia32', platform: 'linux' | 'win32' | 'darwin' }>): string | undefined {
+    return assetMapping.find((asset) => asset.platform === process.platform && asset.arch === getCPUArchitecture())?.name
   }
 
   public async installLatestVersion (): Promise<boolean> {
@@ -178,6 +199,11 @@ export abstract class Module<ConfigType extends BaseConfig> {
       assets: Array<{ name: string, browser_download_url: string }>
     }
 
+    if (!isValidVersionTag(tag)) {
+      yield { stage: 'FAILED', progress: 0, errorCode: InstallationErrorCodes.UNKNOWN, errorMessage: `Invalid version tag: ${tag}` }
+      return
+    }
+
     let release: GithubRelease
     try {
       console.log(`Fetching github release: https://api.github.com/repos/${owner}/${repo}/releases/tags/${tag}`)
@@ -193,7 +219,7 @@ export abstract class Module<ConfigType extends BaseConfig> {
       return
     }
 
-    const assetName = assetMapping.find((asset) => asset.platform === process.platform && asset.arch === getCPUArchitecture())?.name
+    const assetName = this.findAssetName(assetMapping)
     if (assetName === undefined) {
       yield { stage: 'FAILED', progress: 0, errorCode: InstallationErrorCodes.UNSUPPORTED_PLATFORM, errorMessage: `Tour architecture is "${getCPUArchitecture()}" and platform "${process.platform}" which is not supported.` }
       return
@@ -243,11 +269,12 @@ export abstract class Module<ConfigType extends BaseConfig> {
     const installDirectory = await this.getInstallationDirectory()
 
     const isVersionInstalled = async (tagName: string) => {
-      return await new Promise<boolean>((resolve) => {
-        fs.promises.access(path.join(installDirectory, tagName))
-          .then(() => resolve(true))
-          .catch(() => resolve(false))
-      })
+      try {
+        await fs.promises.access(path.join(installDirectory, tagName))
+        return true
+      } catch {
+        return false
+      }
     }
 
     const now = Date.now()
@@ -374,7 +401,7 @@ export abstract class Module<ConfigType extends BaseConfig> {
     }
   }
 
-  protected clearGithubReleaseCache () {
+  public clearGithubReleaseCache () {
     this.githubReleaseCache = []
     this.githubReleaseCacheTime = undefined
   }
@@ -389,13 +416,7 @@ export abstract class Module<ConfigType extends BaseConfig> {
     if (asset === undefined) {
       throw new Error(`Asset "${assetName}" not found in release`)
     }
-    const fileHash = await new Promise<string>((resolve, reject) => {
-      const hash = crypto.createHash('sha256')
-      const stream = fs.createReadStream(assetPath)
-      stream.on('error', (err) => reject(err))
-      stream.on('data', (chunk) => hash.update(chunk))
-      stream.on('end', () => resolve(hash.digest('hex')))
-    })
+    const fileHash = await hashFileSha256(assetPath)
     const expectedSize = asset.size
     const actualStats = await fs.promises.stat(assetPath)
     if (actualStats.size !== expectedSize) {
@@ -524,13 +545,7 @@ export abstract class Module<ConfigType extends BaseConfig> {
   }
 
   protected async verifyExecutableIntegrity (executablePath: string, executableName: string): Promise<void> {
-    const fileHash = await new Promise<string>((resolve, reject) => {
-      const hash = crypto.createHash('sha256')
-      const stream = fs.createReadStream(executablePath)
-      stream.on('error', (err) => reject(err))
-      stream.on('data', (chunk) => hash.update(chunk))
-      stream.on('end', () => resolve(hash.digest('hex')))
-    })
+    const fileHash = await hashFileSha256(executablePath)
     writeStabilityLog({ level: 'info', source: `module:${this.name}`, event: 'executable-integrity-checked', details: { executableName, hash: fileHash } })
   }
 

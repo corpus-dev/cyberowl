@@ -7,57 +7,51 @@
   >
     <q-card-section>
       <div class="text-overline q-mt-md">{{ $t("modules.menu.main") }}</div>
-      <div
-        :class="
-          'text-subtitle2 q-pl-xs ' +
-          (isPageActive('modules_active')
-            ? $q.dark.isActive
-              ? 'bg-black'
-              : 'bg-grey-4'
-            : 'selectable_menu')
-        "
+      <q-item
+        clickable
+        v-ripple
+        :aria-current="isPageActive('modules_active') ? 'page' : undefined"
+        :class="isPageActive('modules_active') ? ($q.dark.isActive ? 'bg-black' : 'bg-grey-4') : 'selectable_menu'"
         style="border-top: solid #ccc 1px; border-bottom: solid #ccc 1px"
         @click="goToPage('modules_active')"
       >
-        {{ $t("modules.menu.active") }}
-      </div>
+        <q-item-section>
+          <q-item-label class="text-subtitle2 q-pl-xs">{{ $t("modules.menu.active") }}</q-item-label>
+        </q-item-section>
+      </q-item>
 
       <div class="text-overline q-mt-md">
         {{ $t("modules.menu.available") }}
       </div>
-      <div
-        :class="
-          'text-subtitle2 q-pl-xs ' +
-          (isPageActive('modules_mhddosproxy')
-            ? $q.dark.isActive
-              ? 'bg-black'
-              : 'bg-grey-4'
-            : 'selectable_menu')
-        "
+      <q-item
+        clickable
+        v-ripple
+        :aria-current="isPageActive('modules_mhddosproxy') ? 'page' : undefined"
+        :class="isPageActive('modules_mhddosproxy') ? ($q.dark.isActive ? 'bg-black' : 'bg-grey-4') : 'selectable_menu'"
         style="border-bottom: solid #ccc 1px"
         @click="goToPage('modules_mhddosproxy')"
       >
-        MHDDOS PROXY
-      </div>
-      <div
-        :class="
-          'text-subtitle2 q-pl-xs ' +
-          (isPageActive('modules_distress')
-            ? $q.dark.isActive
-              ? 'bg-black'
-              : 'bg-grey-4'
-            : 'selectable_menu')
-        "
+        <q-item-section>
+          <q-item-label class="text-subtitle2 q-pl-xs">MHDDOS PROXY</q-item-label>
+        </q-item-section>
+      </q-item>
+      <q-item
+        clickable
+        v-ripple
+        :aria-current="isPageActive('modules_distress') ? 'page' : undefined"
+        :class="isPageActive('modules_distress') ? ($q.dark.isActive ? 'bg-black' : 'bg-grey-4') : 'selectable_menu'"
         style="border-bottom: solid #ccc 1px"
         @click="goToPage('modules_distress')"
       >
-        DISTRESS
-      </div>
+        <q-item-section>
+          <q-item-label class="text-subtitle2 q-pl-xs">DISTRESS</q-item-label>
+        </q-item-section>
+      </q-item>
     </q-card-section>
   </q-card>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
