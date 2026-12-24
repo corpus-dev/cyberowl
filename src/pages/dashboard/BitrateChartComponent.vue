@@ -106,7 +106,15 @@ const selectedRangeMs = computed(() => rangeToMs[selectedRange.value])
 const isCompact = computed(() => $q.screen.lt.md)
 const chartHeight = computed(() => (isCompact.value ? 280 : 320))
 const nowTs = ref(Date.now())
-const rangeStartTs = computed(() => nowTs.value - selectedRangeMs.value)
+// Anchor the visible window to the latest data point so the 1s tick does not
+// invalidate the EMA/summary computeds when no new statistics arrive.
+const effectiveNowTs = computed(() => {
+  if (rawPoints.value.length === 0) {
+    return nowTs.value
+  }
+  return rawPoints.value[rawPoints.value.length - 1][0]
+})
+const rangeStartTs = computed(() => effectiveNowTs.value - selectedRangeMs.value)
 let chartTick: number | undefined
 const isFrozen = ref(false)
 const pendingStatistics = ref<ModuleExecutionStatisticsEventData[]>([])
@@ -116,7 +124,7 @@ const rawPoints = ref<Array<[number, number]>>([])
 const executionEvents = ref<ExecutionLogEntry[]>([])
 
 const visiblePoints = computed(() => {
-  return rawPoints.value.filter((point) => point[0] >= rangeStartTs.value && point[0] <= nowTs.value)
+  return rawPoints.value.filter((point) => point[0] >= rangeStartTs.value && point[0] <= effectiveNowTs.value)
 })
 
 const smoothedBitratePoints = computed(() => {
@@ -161,7 +169,7 @@ const peakPoint = computed(() => {
 
 const visibleEvents = computed(() => {
   return executionEvents.value.filter(
-    (entry) => entry.timestamp >= rangeStartTs.value && entry.timestamp <= nowTs.value
+    (entry) => entry.timestamp >= rangeStartTs.value && entry.timestamp <= effectiveNowTs.value
   )
 })
 
@@ -307,7 +315,7 @@ const chartOptions = computed(() => {
     xaxis: {
       type: 'datetime',
       min: effectiveRangeStartTs.value,
-      max: nowTs.value,
+      max: effectiveNowTs.value,
       labels: {
         datetimeUTC: false,
         style: {
@@ -370,10 +378,20 @@ const chartOptions = computed(() => {
   }
 })
 
+const MAX_RAW_POINTS = 30000
+
 function pruneOldData () {
-  const minTs = nowTs.value - MAX_RETENTION_MS
+  const minTs = effectiveNowTs.value - MAX_RETENTION_MS
+  if (rawPoints.value.length > 0 && rawPoints.value[0][0] >= minTs && rawPoints.value.length <= MAX_RAW_POINTS) {
+    return
+  }
   rawPoints.value = rawPoints.value.filter((point) => point[0] >= minTs)
-  executionEvents.value = executionEvents.value.filter((entry) => entry.timestamp >= minTs)
+  if (rawPoints.value.length > MAX_RAW_POINTS) {
+    rawPoints.value = rawPoints.value.slice(-MAX_RAW_POINTS)
+  }
+  if (executionEvents.value.length > 0 && executionEvents.value[0].timestamp < minTs) {
+    executionEvents.value = executionEvents.value.filter((entry) => entry.timestamp >= minTs)
+  }
 }
 
 async function loadInitialState () {

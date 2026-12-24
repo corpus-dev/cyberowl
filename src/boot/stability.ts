@@ -34,17 +34,7 @@ function runWhenIdle (callback: () => void) {
 
 function warmRouteChunks () {
   runWhenIdle(() => {
-    void Promise.allSettled([
-      import('pages/dashboard/DashboardPage.vue'),
-      import('pages/modules/ActiveModulePage.vue'),
-      import('pages/modules/mhddosproxyPage.vue'),
-      import('pages/modules/distressPage.vue'),
-      import('pages/SettingsPage.vue'),
-      import('pages/SchedulePage.vue'),
-      import('pages/personalStats/PersonalStatsPage.vue'),
-      import('pages/top/TopPage.vue'),
-      import('pages/developers/DevelopersPage.vue')
-    ])
+    void import('pages/dashboard/DashboardPage.vue').catch(() => undefined)
   })
 }
 

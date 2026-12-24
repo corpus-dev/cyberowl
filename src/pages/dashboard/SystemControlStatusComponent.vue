@@ -96,7 +96,7 @@ function usageColor (value: number) {
   return 'positive'
 }
 
-async function loadStatus () {
+async function loadSettingsStatus () {
   const settings = await window.settingsAPI.get()
   autoStartEnabled.value = settings.system.startOnBoot
   scheduleEnabled.value = settings.schedule.enabled
@@ -107,25 +107,39 @@ async function loadStatus () {
   } else {
     intervalLines.value = []
   }
+}
 
+async function loadUsage () {
   const usage = await window.systemAPI.getUsage()
   cpuUsagePercent.value = usage.cpuPercent
   ramUsagePercent.value = usage.ramPercent
 }
 
-let refreshInterval: ReturnType<typeof setInterval> | undefined
+async function loadStatus () {
+  await Promise.all([loadSettingsStatus(), loadUsage()])
+}
+
+let usageInterval: ReturnType<typeof setInterval> | undefined
+let settingsInterval: ReturnType<typeof setInterval> | undefined
 
 onMounted(async () => {
   await loadStatus()
-  refreshInterval = setInterval(() => {
-    void loadStatus()
+  usageInterval = setInterval(() => {
+    void loadUsage()
   }, 3000)
+  settingsInterval = setInterval(() => {
+    void loadSettingsStatus()
+  }, 15000)
 })
 
 onUnmounted(() => {
-  if (refreshInterval !== undefined) {
-    clearInterval(refreshInterval)
-    refreshInterval = undefined
+  if (usageInterval !== undefined) {
+    clearInterval(usageInterval)
+    usageInterval = undefined
+  }
+  if (settingsInterval !== undefined) {
+    clearInterval(settingsInterval)
+    settingsInterval = undefined
   }
 })
 </script>

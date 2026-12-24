@@ -40,7 +40,9 @@ import ModuleStatusComponent from './ModuleStatusComponent.vue'
 import BytesSendComponent from './BytesSendComponent.vue'
 import CorpusIDComponent from './CorpusIDComponent.vue'
 import ActiveConnectionsComponent from './ActiveConnectionsComponent.vue'
-import BitrateChartComponent from './BitrateChartComponent.vue'
+import { defineAsyncComponent } from 'vue'
+
+const BitrateChartComponent = defineAsyncComponent(() => import('./BitrateChartComponent.vue'))
 import CombinedLogOutputComponent from '../modules/CombinedLogOutputComponent.vue'
 </script>
 
