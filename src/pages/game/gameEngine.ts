@@ -261,12 +261,20 @@ function updateEnemies (state: GameState, dt: number): void {
       const dist = Math.hypot(dx, dy)
       if (dist < enemy.radius + 18) {
         hurtPlayer(state)
+        state.soldiersKilled += 1
         state.enemies = state.enemies.filter((candidate) => candidate !== enemy)
+        if (state.soldiersKilled >= TOTAL_SOLDIERS) {
+          advancePhase(state)
+        }
         continue
       }
       if (enemy.y > state.height - 30) {
         enemy.y = state.height - 30
         enemy.vy = -Math.abs(enemy.vy)
+      }
+      if (enemy.y < state.height * 0.5) {
+        enemy.y = state.height * 0.5
+        enemy.vy = Math.abs(enemy.vy)
       }
       enemy.fireTimer -= dt
       if (enemy.fireTimer <= 0 && dist < 335) {

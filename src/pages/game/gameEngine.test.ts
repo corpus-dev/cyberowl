@@ -71,6 +71,23 @@ describe('gameEngine phases', () => {
     expect(state.bullets.some((bullet) => bullet.fromPlayer)).toBe(true)
   })
 
+  it('counts a soldier that reaches the player as killed', () => {
+    const state = createGame(800, 600)
+    spawnSoldier(state, state.player.x, state.player.y)
+    update(state, { keys: new Set(), mouse: { x: 0, y: 0 }, firing: false }, 0.1)
+    expect(state.soldiersKilled).toBe(1)
+    expect(state.enemies).toHaveLength(0)
+  })
+
+  it('keeps soldiers on the ground instead of flying off the top', () => {
+    const state = createGame(800, 600)
+    const soldier = spawnSoldier(state, 400, 30)
+    soldier.vy = -40
+    update(state, { keys: new Set(), mouse: { x: 0, y: 0 }, firing: false }, 0.1)
+    expect(soldier.y).toBeGreaterThanOrEqual(state.height * 0.5)
+    expect(soldier.vy).toBeGreaterThan(0)
+  })
+
   it('loses when all lives are spent', () => {
     const state = createGame(800, 600)
     state.player.invulnerable = 0
