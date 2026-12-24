@@ -81,7 +81,7 @@ jobs:
           yarn quasar build --mode electron --publish always -T win32
   build_for_macos_15:
     name: Build for MacOS-15
-    runs-on: macos-15
+    runs-on: macos-15-intel
     permissions:
       contents: write
     steps:
