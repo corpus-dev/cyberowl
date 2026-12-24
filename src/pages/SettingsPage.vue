@@ -82,6 +82,12 @@
             @click="openURL('https://t.me/corps_statistics_bot')"
             >https://t.me/corps_statistics_bot</a
           >
+          <br />
+          <a
+            class="text-primary cursor-pointer"
+            @click="openURL('https://cyber-corps.org/')"
+            >https://cyber-corps.org/</a
+          >
         </span>
         <q-separator class="q-mt-xs q-mb-sm" />
         <q-input

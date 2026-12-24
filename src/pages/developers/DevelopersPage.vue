@@ -11,6 +11,8 @@
           <a href="https://t.me/corps_statistics_bot" target="_blank"
             >https://t.me/corps_statistics_bot</a
           >
+          <br />
+          <a href="https://cyber-corps.org/" target="_blank">https://cyber-corps.org/</a>
         </div>
       </q-card-section>
 
@@ -77,6 +79,10 @@
           >, {{ $t("developers.contactP2_1") }}
         </p>
         <p>3. {{ $t("developers.contactP3") }}</p>
+        <p>
+          4. Сайт спільноти:
+          <a href="https://cyber-corps.org/" target="_blank">https://cyber-corps.org/</a>
+        </p>
       </q-card-section>
 
       <div class="text-h5">{{ $t("developers.contributors") }}</div>

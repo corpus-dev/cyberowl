@@ -4,6 +4,7 @@ CyberOwl — десктопний застосунок для налаштува
 
 - Версія: `1.1.0`
 - Репозиторій: https://github.com/corpus-dev/cyberowl
+- Спільнота: https://cyber-corps.org/
 - Стек: Quasar, Vue 3, Electron, TypeScript
 - Ліцензія: GPL-3.0
 
