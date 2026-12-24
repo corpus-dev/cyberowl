@@ -1144,11 +1144,21 @@ function drawShip (ctx: CanvasRenderingContext2D, ship: Ship): void {
   ctx.restore()
 }
 
+function deckDropAt (x: number, stage: number): number {
+  if (stage < 2 || x < -20 || x > 130) {
+    return 0
+  }
+  const center = 55
+  const width = stage === 2 ? 90 : 70
+  const depth = stage === 2 ? 9 : 26
+  const d = Math.abs(x - center)
+  return d >= width ? 0 : depth * (1 - d / width)
+}
+
 function drawBridge (ctx: CanvasRenderingContext2D, enemy: Enemy): void {
   const integrity = Math.max(0, enemy.hp / enemy.maxHp)
+  const stage = integrity > 0.75 ? 0 : integrity > 0.5 ? 1 : integrity > 0.25 ? 2 : 3
   const deckY = enemy.y
-  const damaged = integrity < 0.66
-  const critical = integrity < 0.33
   ctx.fillStyle = '#12233a'
   ctx.fillRect(-180, deckY + 24, 360, 66)
   ctx.strokeStyle = 'rgba(160, 200, 220, 0.35)'
@@ -1161,29 +1171,46 @@ function drawBridge (ctx: CanvasRenderingContext2D, enemy: Enemy): void {
     ctx.stroke()
   }
   for (const pillarX of [-150, -52, 52, 150]) {
+    const leaning = stage === 3 && pillarX === 52 ? 3 : 0
     ctx.fillStyle = '#5d6e46'
-    ctx.fillRect(pillarX - 10, deckY + 6, 20, 46)
+    ctx.fillRect(pillarX - 10 + leaning, deckY + 6, 20, 46)
     ctx.fillStyle = '#e8edf2'
-    ctx.fillRect(pillarX - 10, deckY + 6, 20, 4)
-    ctx.fillStyle = 'rgba(232, 237, 242, 0.35)'
-    ctx.fillRect(pillarX - 6, deckY + 52, 12, 4)
+    ctx.fillRect(pillarX - 10 + leaning, deckY + 6, 20, 4)
+    if (stage >= 2 && pillarX === -52) {
+      ctx.strokeStyle = 'rgba(40, 52, 66, 0.85)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(pillarX - 6, deckY + 10)
+      ctx.lineTo(pillarX + 2, deckY + 28)
+      ctx.lineTo(pillarX - 4, deckY + 44)
+      ctx.stroke()
+      ctx.strokeStyle = '#c97a3a'
+      ctx.lineWidth = 1.6
+      ctx.beginPath()
+      ctx.moveTo(pillarX - 4, deckY + 30)
+      ctx.lineTo(pillarX + 8, deckY + 34)
+      ctx.stroke()
+    }
     ctx.fillStyle = 'rgba(160, 200, 220, 0.4)'
-    ctx.fillRect(pillarX - 3, deckY + 54, 6, 10)
+    ctx.fillRect(pillarX - 3 + leaning, deckY + 54, 6, 10)
   }
   for (const lampX of [-150, -60, 60, 150]) {
+    const lampOut = stage >= 1 && lampX === -60
     ctx.fillStyle = '#3a4550'
     ctx.fillRect(lampX - 1.5, deckY - 30, 3, 30)
-    ctx.fillStyle = '#ffd76a'
-    ctx.beginPath()
-    ctx.arc(lampX, deckY - 30, 3.5, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = 'rgba(255, 215, 106, 0.12)'
-    ctx.beginPath()
-    ctx.moveTo(lampX, deckY - 30)
-    ctx.lineTo(lampX - 12, deckY - 6)
-    ctx.lineTo(lampX + 12, deckY - 6)
-    ctx.closePath()
-    ctx.fill()
+    if (!lampOut) {
+      ctx.fillStyle = '#ffd76a'
+      ctx.beginPath()
+      ctx.arc(lampX, deckY - 30, 3.5, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = 'rgba(255, 215, 106, 0.12)'
+      ctx.beginPath()
+      ctx.moveTo(lampX, deckY - 30)
+      ctx.lineTo(lampX - 12, deckY - 6)
+      ctx.lineTo(lampX + 12, deckY - 6)
+      ctx.closePath()
+      ctx.fill()
+    }
   }
   for (const towerX of [-120, -40, 40, 120]) {
     const tall = Math.abs(towerX) === 120
@@ -1210,13 +1237,14 @@ function drawBridge (ctx: CanvasRenderingContext2D, enemy: Enemy): void {
       ctx.lineWidth = 1.4
       ctx.beginPath()
       ctx.moveTo(towerX, deckY - 82)
-      ctx.quadraticCurveTo(towerX + (towerX < 0 ? 110 : -110), deckY - 34, 0, deckY - 12)
+      ctx.quadraticCurveTo(towerX + (towerX < 0 ? 110 : -110), deckY - 34 + stage * 4, 0, deckY - 12 + (stage >= 3 ? 10 : 0))
       ctx.stroke()
       for (let hang = 0; hang < 5; hang++) {
         const hx = towerX + (towerX < 0 ? 1 : -1) * hang * 22
+        const hangDrop = stage >= 3 && hang === 2 ? 14 : 0
         ctx.beginPath()
         ctx.moveTo(hx, deckY - 40 + hang * 5)
-        ctx.lineTo(hx, deckY - 6)
+        ctx.lineTo(hx, deckY - 6 + hangDrop)
         ctx.stroke()
       }
       ctx.fillStyle = '#e0685e'
@@ -1228,61 +1256,192 @@ function drawBridge (ctx: CanvasRenderingContext2D, enemy: Enemy): void {
       ctx.fill()
     }
   }
-  ctx.fillStyle = '#6b7a8a'
-  ctx.fillRect(-180, deckY - 4, 360, 9)
-  ctx.fillStyle = '#8fa0b0'
-  ctx.fillRect(-180, deckY - 4, 360, 3)
-  ctx.fillStyle = '#e8edf2'
-  for (let x = -170; x < 170; x += 26) {
-    ctx.fillRect(x, deckY + 2, 12, 2)
-  }
+  const archSag = stage >= 2 ? (stage === 2 ? 8 : 18) : 0
   ctx.strokeStyle = '#9aa7b5'
-  ctx.lineWidth = 2
-  const trussTop = deckY - 24
-  const trussBottom = deckY - 5
-  for (let x = -172; x < 172; x += 22) {
-    if (critical && x > 30 && x < 120) {
-      ctx.beginPath()
-      ctx.moveTo(x, trussTop)
-      ctx.lineTo(x + 11, trussBottom + 5)
-      ctx.stroke()
-      continue
-    }
-    ctx.beginPath()
-    ctx.moveTo(x, trussTop)
-    ctx.lineTo(x + 11, trussBottom)
-    ctx.lineTo(x + 22, trussTop)
-    ctx.stroke()
+  ctx.lineWidth = 7
+  ctx.beginPath()
+  if (stage >= 3) {
+    ctx.moveTo(-140, deckY - 6)
+    ctx.quadraticCurveTo(-70, deckY - 150 + archSag, -12, deckY - 92 + archSag)
+  } else {
+    ctx.moveTo(-140, deckY - 6)
+    ctx.quadraticCurveTo(0, deckY - 190 + archSag, 140, deckY - 6)
   }
+  ctx.stroke()
   ctx.strokeStyle = '#7d8fa0'
   ctx.lineWidth = 3
   ctx.beginPath()
-  ctx.moveTo(-180, trussTop)
-  ctx.lineTo(180, trussTop)
+  if (stage >= 3) {
+    ctx.moveTo(-140, deckY - 6)
+    ctx.quadraticCurveTo(-70, deckY - 150 + archSag, -12, deckY - 92 + archSag)
+  } else {
+    ctx.moveTo(-140, deckY - 6)
+    ctx.quadraticCurveTo(0, deckY - 190 + archSag, 140, deckY - 6)
+  }
   ctx.stroke()
-  if (damaged) {
+  ctx.strokeStyle = 'rgba(200, 214, 226, 0.6)'
+  ctx.lineWidth = 1.2
+  for (let hang = -120; hang <= 120; hang += 30) {
+    if (stage >= 3 && hang < -40) {
+      continue
+    }
+    const archY = deckY - 6 - 88 * (1 - (hang / 140) ** 2) + archSag * (1 - (hang / 140) ** 2)
+    ctx.beginPath()
+    ctx.moveTo(hang, archY)
+    ctx.lineTo(hang, deckY - 6 + deckDropAt(hang, stage))
+    ctx.stroke()
+  }
+  if (stage >= 1) {
     ctx.fillStyle = '#e8843a'
     ctx.beginPath()
-    ctx.arc(70, deckY - 8, 5 + Math.sin(state.value.time * 9) * 2, 0, Math.PI * 2)
+    ctx.arc(-40, deckY - 84 + archSag, 4 + Math.sin(state.value.time * 9) * 1.6, 0, Math.PI * 2)
     ctx.fill()
     ctx.fillStyle = '#ffd76a'
     ctx.beginPath()
-    ctx.arc(72, deckY - 10, 2.5, 0, Math.PI * 2)
+    ctx.arc(-40, deckY - 86 + archSag, 2, 0, Math.PI * 2)
     ctx.fill()
   }
-  if (critical) {
+  if (stage >= 3) {
+    ctx.fillStyle = '#e8843a'
+    ctx.beginPath()
+    ctx.arc(-12, deckY - 92 + archSag, 6 + Math.sin(state.value.time * 12) * 2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(90, 90, 90, 0.6)'
+    ctx.beginPath()
+    ctx.arc(-12, deckY - 104 + archSag, 10, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.fillStyle = '#4a5a68'
+  ctx.fillRect(-180, deckY - 13, 360, 5)
+  ctx.fillStyle = '#5d6e7a'
+  ctx.fillRect(-180, deckY - 13, 360, 2)
+  ctx.strokeStyle = 'rgba(232, 237, 242, 0.55)'
+  ctx.lineWidth = 1.4
+  ctx.beginPath()
+  ctx.moveTo(-180, deckY - 11)
+  ctx.lineTo(180, deckY - 11)
+  ctx.moveTo(-180, deckY - 9)
+  ctx.lineTo(180, deckY - 9)
+  ctx.stroke()
+  ctx.fillStyle = '#39434e'
+  for (let x = -176; x < 176; x += 14) {
+    ctx.fillRect(x, deckY - 14.5, 7, 2.5)
+  }
+  ctx.fillStyle = '#39434e'
+  ctx.fillRect(-180, deckY - 7, 360, 3)
+  ctx.beginPath()
+  ctx.moveTo(-180, deckY - 4)
+  for (let x = -180; x <= 180; x += 12) {
+    ctx.lineTo(x, deckY - 4 + deckDropAt(x, stage))
+  }
+  ctx.lineTo(180, deckY + 5 + deckDropAt(180, stage))
+  ctx.lineTo(-180, deckY + 5 + deckDropAt(-180, stage))
+  ctx.closePath()
+  ctx.fillStyle = '#6b7a8a'
+  ctx.fill()
+  ctx.fillStyle = '#8fa0b0'
+  ctx.beginPath()
+  ctx.moveTo(-180, deckY - 4)
+  for (let x = -180; x <= 180; x += 12) {
+    ctx.lineTo(x, deckY - 4 + deckDropAt(x, stage))
+  }
+  ctx.lineTo(180, deckY - 1 + deckDropAt(180, stage))
+  ctx.lineTo(-180, deckY - 1 + deckDropAt(-180, stage))
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = '#e8edf2'
+  for (let x = -170; x < 170; x += 26) {
+    ctx.fillRect(x, deckY + 2 + deckDropAt(x, stage), 12, 2)
+  }
+  if (stage >= 1) {
+    ctx.fillStyle = '#e8843a'
+    ctx.beginPath()
+    ctx.arc(70, deckY - 8 + deckDropAt(70, stage), 4 + Math.sin(state.value.time * 9) * 1.6, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#ffd76a'
+    ctx.beginPath()
+    ctx.arc(72, deckY - 10 + deckDropAt(72, stage), 2.2, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  if (stage >= 2) {
+    ctx.fillStyle = '#e8843a'
+    ctx.beginPath()
+    ctx.arc(55, deckY - 6 + deckDropAt(55, stage), 6 + Math.sin(state.value.time * 10) * 2.2, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#ffd76a'
+    ctx.beginPath()
+    ctx.arc(55, deckY - 8 + deckDropAt(55, stage), 3, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(90, 90, 90, 0.55)'
+    ctx.beginPath()
+    ctx.arc(55, deckY - 18 + Math.sin(state.value.time * 2) * 2, 8, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  if (stage >= 3) {
     ctx.fillStyle = 'rgba(255, 215, 106, 0.9)'
     ctx.beginPath()
     ctx.arc(-70, deckY - 6, 4 + Math.sin(state.value.time * 11 + 2) * 1.5, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#e8843a'
+    ctx.beginPath()
+    ctx.arc(55, deckY + 10 + deckDropAt(55, stage), 8 + Math.sin(state.value.time * 12) * 2.5, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(90, 90, 90, 0.6)'
+    ctx.beginPath()
+    ctx.arc(55, deckY - 28 + Math.sin(state.value.time * 1.6) * 3, 12, 0, Math.PI * 2)
     ctx.fill()
     ctx.strokeStyle = 'rgba(200, 214, 226, 0.5)'
     ctx.setLineDash([4, 5])
     ctx.beginPath()
     ctx.moveTo(120, deckY - 82)
-    ctx.quadraticCurveTo(70, deckY - 20, 20, deckY - 12)
+    ctx.quadraticCurveTo(70, deckY - 20, 20, deckY - 2)
     ctx.stroke()
     ctx.setLineDash([])
   }
+  ctx.fillStyle = '#39434e'
+  ctx.fillRect(-180, deckY - 4 + deckDropAt(-180, stage), 360, 3)
+  ctx.strokeStyle = '#9aa7b5'
+  ctx.lineWidth = 2
+  const trussTop = deckY - 24
+  const trussBottom = deckY - 5
+  for (let x = -172; x < 172; x += 22) {
+    const drop = deckDropAt(x, stage)
+    if (stage >= 3 && x > 30 && x < 120) {
+      ctx.beginPath()
+      ctx.moveTo(x, trussTop + drop)
+      ctx.lineTo(x + 11, trussBottom + 5 + deckDropAt(x + 11, stage))
+      ctx.stroke()
+      continue
+    }
+    if (stage >= 2 && x > 40 && x < 90) {
+      ctx.beginPath()
+      ctx.moveTo(x, trussTop + drop)
+      ctx.lineTo(x + 11, trussBottom + 3 + deckDropAt(x + 11, stage))
+      ctx.stroke()
+      continue
+    }
+    ctx.beginPath()
+    ctx.moveTo(x, trussTop + drop)
+    ctx.lineTo(x + 11, trussBottom + deckDropAt(x + 11, stage))
+    ctx.lineTo(x + 22, trussTop + deckDropAt(x + 22, stage))
+    ctx.stroke()
+  }
+  ctx.strokeStyle = '#7d8fa0'
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(-180, trussTop + deckDropAt(-180, stage))
+  for (let x = -180; x <= 180; x += 12) {
+    ctx.lineTo(x, trussTop + deckDropAt(x, stage))
+  }
+  ctx.stroke()
+  ctx.fillStyle = '#39434e'
+  ctx.fillRect(96, deckY - 12, 52, 11)
+  ctx.fillStyle = '#e8edf2'
+  ctx.fillRect(96, deckY - 12, 52, 2)
+  ctx.fillStyle = '#c9d4de'
+  ctx.font = 'bold 8px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.fillText('КРЫМСКИЙ МОСТ', 122, deckY - 4)
 }
 
 function drawPlayer (ctx: CanvasRenderingContext2D, player: GameState['player'], time: number): void {
@@ -1504,6 +1663,7 @@ function onVisibility (): void {
 }
 
 watch(visible, async (isVisible) => {
+  ;(window as unknown as { __cyberowlGame?: GameState }).__cyberowlGame = state.value
   if (isVisible) {
     await nextTick()
     resizeCanvas()

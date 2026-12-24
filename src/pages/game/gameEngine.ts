@@ -150,7 +150,7 @@ function spawnBoss (state: GameState, kind: 'helicopter' | 'tank' | 'bridge'): E
   const enemy: Enemy = {
     kind,
     x: state.width / 2,
-    y: kind === 'bridge' ? 64 : 90,
+    y: kind === 'bridge' ? 130 : 90,
     vx: kind === 'helicopter' ? 110 : kind === 'tank' ? 55 : 0,
     vy: 0,
     hp,
@@ -473,8 +473,12 @@ export function update (state: GameState, input: GameInput, dt: number): void {
     }
     if (bullet.fromPlayer) {
       for (const enemy of [...state.enemies]) {
+        const hitsBridge = enemy.kind === 'bridge'
+          && Math.abs(bullet.x - enemy.x) <= 140
+          && bullet.y >= enemy.y - 92
+          && bullet.y <= enemy.y + 20
         const hitRadius = enemy.kind === 'bridge' ? 62 : enemy.radius + 6
-        if (Math.abs(bullet.x - enemy.x) <= hitRadius && Math.abs(bullet.y - enemy.y) <= hitRadius) {
+        if (hitsBridge || (Math.abs(bullet.x - enemy.x) <= hitRadius && Math.abs(bullet.y - enemy.y) <= hitRadius)) {
           const died = damageTarget(state, enemy, bullet.damage)
           if (died) {
             explode(state, enemy.x, enemy.y, enemy.kind !== 'soldier')
