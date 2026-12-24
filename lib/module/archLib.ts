@@ -24,7 +24,9 @@ export function getCPUArchitecture (): Architecture {
     let useEnv = false
     try {
       useEnv = !!(process.env.SYSTEMROOT && fs.statSync(process.env.SYSTEMROOT))
-    } catch (err) {}
+    } catch {
+      // Ignore stat errors; fall through to defaults
+    }
 
     let sysRoot = useEnv ? process.env.SYSTEMROOT : 'C:\\Windows'
     sysRoot = sysRoot || 'C:\\Windows'
@@ -33,7 +35,9 @@ export function getCPUArchitecture (): Architecture {
     let isWOW64 = false
     try {
       isWOW64 = !!fs.statSync(path.join(sysRoot, 'sysnative'))
-    } catch (err) {}
+    } catch {
+      // Ignore stat errors; fall through to defaults
+    }
 
     cachedArchitecture = isWOW64 ? 'x64' : 'ia32'
     return cachedArchitecture

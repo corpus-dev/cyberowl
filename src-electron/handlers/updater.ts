@@ -1,4 +1,6 @@
-import { autoUpdater } from 'electron-updater'
+import electronUpdaterPkg from 'electron-updater'
+
+const { autoUpdater } = electronUpdaterPkg
 import fs from 'fs'
 import path from 'path'
 import { Settings } from './settings'

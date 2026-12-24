@@ -1,5 +1,3 @@
-/* eslint-env node */
-
 /*
  * This file runs in a Node context (it's NOT transpiled by Babel), so use only
  * the ES6 features that are supported by your Node version. https://node.green/
@@ -42,7 +40,7 @@ module.exports = configure(function (/* ctx */) {
     extras: [
       // 'ionicons-v4',
       // 'mdi-v5',
-      'fontawesome-v6',
+      'fontawesome-v7',
       // 'eva-icons',
       // 'themify',
       // 'line-awesome',
@@ -57,6 +55,18 @@ module.exports = configure(function (/* ctx */) {
       target: {
         browser: ['es2019', 'edge88', 'firefox78', 'chrome87', 'safari13.1'],
         node: 'node20'
+      },
+
+      // Explicit aliases (app-vite 3 no longer defines them by default)
+      alias: {
+        app: path.resolve(__dirname, './'),
+        src: path.resolve(__dirname, './src'),
+        pages: path.resolve(__dirname, './src/pages'),
+        components: path.resolve(__dirname, './src/components'),
+        layouts: path.resolve(__dirname, './src/layouts'),
+        boot: path.resolve(__dirname, './src/boot'),
+        assets: path.resolve(__dirname, './src/assets'),
+        lib: path.resolve(__dirname, './lib')
       },
 
       vueRouterMode: 'hash', // available values: 'hash', 'history'
@@ -205,13 +215,15 @@ module.exports = configure(function (/* ctx */) {
           target: [
             {
               target: 'nsis',
-              arch: ['x64', 'ia32', 'arm64']
+              // Electron 45 dropped ia32 builds
+              arch: ['x64', 'arm64']
             }
           ]
         },
         nsis: {
           deleteAppDataOnUninstall: true,
-          include: 'build/installer.nsh'
+          // electron-builder resolves relative to src-electron (project dir)
+          include: '../build/installer.nsh'
         },
         mac: {
           icon: 'src-electron/icons/icon.icns',
@@ -228,10 +240,12 @@ module.exports = configure(function (/* ctx */) {
         },
 
         linux: {
-          icon: 'src-electron/icons/icon.icns',
+          icon: 'src-electron/icons/icon.png',
           desktop: {
-            Name: 'Cyber Owl',
-            StartupWMClass: 'cyberowl'
+            entry: {
+              Name: 'Cyber Owl',
+              StartupWMClass: 'cyberowl'
+            }
           },
           target: [
             {

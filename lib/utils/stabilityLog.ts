@@ -43,6 +43,7 @@ function serializeDetails (value: unknown): unknown {
 
 export function getStabilityLogPath () {
   // Lazy-load Electron so the logger can also be used from plain Node smoke scripts.
+  /* eslint-disable-next-line @typescript-eslint/no-require-imports */
   const electronModule = require('electron') as { app?: { getPath: (name: string) => string } }
   const appDataPath = electronModule.app?.getPath('appData') ?? process.cwd()
   return path.join(appDataPath, 'CyberOwlProfile', 'stability.log')

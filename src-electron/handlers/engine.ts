@@ -158,6 +158,24 @@ export class ExecutionEngine {
     })
   }
 
+  private persistTimer: ReturnType<typeof setTimeout> | undefined
+
+  private schedulePersist () {
+    if (this.persistTimer !== undefined) {
+      return
+    }
+    this.persistTimer = setTimeout(() => {
+      this.persistTimer = undefined
+      void this.stateLock.runExclusive(async () => {
+        if (this.state !== undefined) {
+          await this.setState(this.state)
+        }
+      }).catch((error) => {
+        console.warn('[ExecutionEngine] Failed to persist state', error)
+      })
+    }, 500)
+  }
+
   private async appendToExecutionLog (entry: ExecutionLogEntry) {
     await this.stateLock.runExclusive(async () => {
       const state = await this.getState()
@@ -165,7 +183,7 @@ export class ExecutionEngine {
       if (state.executionLog.length > 100) {
         state.executionLog.shift()
       }
-      await this.setState(state)
+      this.schedulePersist()
     })
   }
 
@@ -176,7 +194,7 @@ export class ExecutionEngine {
       if (state.stdOut.length > 100) {
         state.stdOut.shift()
       }
-      await this.setState(state)
+      this.schedulePersist()
     })
   }
 
@@ -187,7 +205,7 @@ export class ExecutionEngine {
       if (state.stdErr.length > 100) {
         state.stdErr.shift()
       }
-      await this.setState(state)
+      this.schedulePersist()
     })
   }
 
@@ -205,7 +223,7 @@ export class ExecutionEngine {
         state.statistics.shift()
       }
       state.statisticsTotals.totalBytesSent += data.bytesSend
-      await this.setState(state)
+      this.schedulePersist()
     })
   }
 
@@ -381,6 +399,10 @@ export class ExecutionEngine {
       }
     }
 
+    if (this.persistTimer !== undefined) {
+      clearTimeout(this.persistTimer)
+      this.persistTimer = undefined
+    }
     await this.stateLock.runExclusive(async () => {
       const config = await this.getState()
       config.run = false
@@ -433,6 +455,10 @@ export class ExecutionEngine {
   }
 
   private async setState (config: State) {
+    if (this.persistTimer !== undefined) {
+      clearTimeout(this.persistTimer)
+      this.persistTimer = undefined
+    }
     this.state = config
     const payload = JSON.stringify(config)
     await writeFileAtomicWithBackup({

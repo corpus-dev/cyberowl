@@ -1,8 +1,8 @@
-import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
+import type { RouteLocationNormalized } from 'vue-router'
 
 let cachedDoneSettings: Awaited<ReturnType<typeof window.settingsAPI.get>> | undefined
 
-export async function bootstrapGuard (to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext) {
+export async function bootstrapGuard (to: RouteLocationNormalized, from: RouteLocationNormalized) {
   try {
     const settings = cachedDoneSettings ?? await window.settingsAPI.get()
     if (settings.bootstrap.step === 'DONE') {
@@ -11,7 +11,7 @@ export async function bootstrapGuard (to: RouteLocationNormalized, from: RouteLo
       cachedDoneSettings = undefined
     }
     if (settings.bootstrap.step !== 'DONE') {
-      return next({ name: 'bootstrap' })
+      return { name: 'bootstrap' }
     }
   } catch (error) {
     console.error('[router] bootstrapGuard failed', error)
@@ -22,5 +22,5 @@ export async function bootstrapGuard (to: RouteLocationNormalized, from: RouteLo
     })
   }
 
-  return next()
+  return undefined
 }

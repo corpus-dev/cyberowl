@@ -1,8 +1,33 @@
 {
-  "extends": "@quasar/app-vite/tsconfig-preset",
+  // Inlined from @quasar/app-vite/tsconfig-preset: app-vite 3 no longer ships
+  // that preset file (and it was not exported), which made Vite 8's oxc plugin
+  // fail with "Package subpath is not defined by exports".
   "compilerOptions": {
     "baseUrl": ".",
+    "allowJs": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "sourceMap": true,
+    "strict": true,
+    "target": "esnext",
+    "isolatedModules": true,
+    "useDefineForClassFields": true,
+    "jsx": "preserve",
+    "lib": ["esnext", "dom"],
     "skipLibCheck": true,
-    "moduleResolution": "bundler"
+    "paths": {
+      "src/*": ["src/*"],
+      "app/*": ["*"],
+      "components/*": ["src/components/*"],
+      "layouts/*": ["src/layouts/*"],
+      "pages/*": ["src/pages/*"],
+      "assets/*": ["src/assets/*"],
+      "boot/*": ["src/boot/*"],
+      "stores/*": ["src/stores/*"]
+    }
   }
 }

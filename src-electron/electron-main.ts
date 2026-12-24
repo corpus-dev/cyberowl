@@ -10,6 +10,8 @@ import { handle } from './handlers'
 import { writeStabilityLog } from 'app/lib/utils/stabilityLog'
 import { getSavedWindowBounds, persistWindowBounds } from './windowBounds'
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
 const platform = process.platform || os.platform()
 
 const APP_DISPLAY_NAME = 'Cyber Owl'
@@ -31,7 +33,9 @@ try {
       path.join(app.getPath('userData'), 'DevTools Extensions')
     )
   }
-} catch {}
+} catch {
+  // DevTools Extensions cleanup is best-effort
+}
 
 let mainWindow: BrowserWindow | undefined
 let isRecoveringRenderer = false
@@ -226,14 +230,14 @@ function createWindow () {
     appIcon = path.resolve(__dirname, 'icons', '256x256.png')
   }
 
-  const preloadPath = process.env.QUASAR_ELECTRON_PRELOAD
-  if (!preloadPath) {
-    throw new Error('QUASAR_ELECTRON_PRELOAD is not defined')
-  }
+  // app-vite 3 builds the preload script next to the main process entry
+  // (dev: .quasar/electron/, prod: UnPackaged/), so it is resolved relative
+  // to this file instead of process.env.QUASAR_ELECTRON_PRELOAD.
+  const preloadPath = path.join(__dirname, 'electron-preload.cjs')
 
-  const appUrl = process.env.APP_URL
+  const appUrl = import.meta.env.QUASAR_APP_URL
   if (!appUrl) {
-    throw new Error('APP_URL is not defined')
+    throw new Error('QUASAR_APP_URL is not defined')
   }
 
   const filePath = getFilePathFromAppUrl(appUrl)
@@ -257,7 +261,7 @@ function createWindow () {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      preload: path.resolve(__dirname, preloadPath)
+      preload: preloadPath
     },
     show: false
   })
@@ -326,7 +330,7 @@ function createWindow () {
     })
   })
 
-  if (process.env.DEBUGGING) {
+  if (import.meta.env.QUASAR_DEBUG) {
     createdWindow.webContents.openDevTools()
   }
 

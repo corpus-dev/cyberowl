@@ -43,3 +43,7 @@ vc_redist.arm64.exe
 
 # Local notes with sensitive migration info
 NOTES.md
+.qwen/  
+CyberOwlProfile/  
+build-*.log  
+lint-full.txt  

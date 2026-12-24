@@ -32,7 +32,9 @@ export function getSavedWindowBounds (): SavedWindowState {
       if (typeof data.window.y === 'number') bounds.y = data.window.y
       return { bounds, maximized: !!data.window.maximized }
     }
-  } catch {}
+  } catch {
+    // Corrupt or missing settings fall back to defaults
+  }
   return { bounds: { width: 1400, height: 660 }, maximized: false }
 }
 
@@ -53,5 +55,7 @@ export async function persistWindowBounds (
       backupPath: settingsFile + '.bak',
       data: JSON.stringify(data)
     })
-  } catch {}
+  } catch {
+    // Persisting bounds is best-effort
+  }
 }

@@ -1,7 +1,10 @@
 import { BrowserWindow, Tray, app, Menu, nativeImage, Notification } from 'electron'
 import type { Event as ElectronEvent } from 'electron'
 import path from 'path'
+import { fileURLToPath } from 'url'
 import { Settings } from './settings'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const lang: Record<'en-US' | 'ua-UA' | 'de-DE', { open: string, exit: string }> = {
   'en-US': {
