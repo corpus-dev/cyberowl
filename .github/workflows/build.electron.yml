@@ -29,7 +29,7 @@ jobs:
       - name: Build and release Linux binaries
         env:
           EP_GH_IGNORE_TIME: true
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
         run: |
           yarn quasar build --mode electron --publish always -T linux
   build_for_windows_x64:
@@ -60,7 +60,7 @@ jobs:
       - name: Build and release Windows binaries 
         env:
           EP_GH_IGNORE_TIME: true
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
         run: |
           yarn quasar build --mode electron --publish always -T win32
   build_for_macos_15:
@@ -86,7 +86,7 @@ jobs:
       - name: Build and release MacOS-15 binaries
         env:
           EP_GH_IGNORE_TIME: true
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
         run: |
           yarn quasar build --mode electron --publish always -T darwin
 
