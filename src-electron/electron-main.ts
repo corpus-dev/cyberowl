@@ -224,11 +224,12 @@ function createWindow () {
     return
   }
 
+  const iconsDir = app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(__dirname, 'icons')
   let appIcon: string | undefined
   if (platform === 'win32') {
-    appIcon = path.resolve(__dirname, 'icons', 'icon.ico')
+    appIcon = path.join(iconsDir, 'icon.ico')
   } else if (platform === 'linux') {
-    appIcon = path.resolve(__dirname, 'icons', '256x256.png')
+    appIcon = path.join(iconsDir, '256x256.png')
   }
 
   // app-vite 3 builds the preload script next to the main process entry

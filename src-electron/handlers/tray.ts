@@ -78,7 +78,8 @@ export function handleTray (settings: Settings, mainWindow: BrowserWindow) {
 
   if (tray === null) {
     tray = new Tray(nativeImage.createEmpty())
-    const appIcon = nativeImage.createFromPath(path.resolve(__dirname, 'icons/trey.png'))
+    const iconsDir = app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(__dirname, 'icons')
+    const appIcon = nativeImage.createFromPath(path.join(iconsDir, 'trey.png'))
     tray.setImage(appIcon)
     tray.setToolTip('Cyber Owl')
     tray.on('double-click', () => {

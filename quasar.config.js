@@ -210,6 +210,9 @@ module.exports = configure(function (/* ctx */) {
 
       builder: {
         // https://www.electron.build/configuration/configuration
+        extraResources: [
+          { from: 'icons', to: 'icons' }
+        ],
         win: {
           icon: 'src-electron/icons/icon.ico',
           target: [
