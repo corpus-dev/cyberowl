@@ -12,6 +12,8 @@ jobs:
   build_for_linux:
     name: Build for linux
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -27,12 +29,14 @@ jobs:
       - name: Build and release Linux binaries
         env:
           EP_GH_IGNORE_TIME: true
-          GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           yarn quasar build --mode electron --publish always -T linux
   build_for_windows_x64:
     name: Build for windows
     runs-on: windows-2022
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -56,12 +60,14 @@ jobs:
       - name: Build and release Windows binaries 
         env:
           EP_GH_IGNORE_TIME: true
-          GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           yarn quasar build --mode electron --publish always -T win32
   build_for_macos_15:
     name: Build for MacOS-15
     runs-on: macos-15
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -80,7 +86,7 @@ jobs:
       - name: Build and release MacOS-15 binaries
         env:
           EP_GH_IGNORE_TIME: true
-          GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           yarn quasar build --mode electron --publish always -T darwin
 
