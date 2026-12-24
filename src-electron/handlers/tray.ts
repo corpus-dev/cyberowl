@@ -34,6 +34,19 @@ const hiddenInTrayMessageByLocale: Record<'en-US' | 'ua-UA' | 'de-DE', string> =
   'de-DE': 'Die Anwendung wurde im Tray ausgeblendet. Doppelklick auf das Tray-Symbol, um sie zu \u00f6ffnen.'
 }
 
+export function showMainWindow (win: BrowserWindow | null | undefined) {
+  if (!win || win.isDestroyed()) {
+    return
+  }
+  if (win.isMinimized()) {
+    win.restore()
+  }
+  if (!win.isVisible()) {
+    win.show()
+  }
+  win.focus()
+}
+
 function showHiddenInTrayNotification (locale: 'en-US' | 'ua-UA' | 'de-DE') {
   if (!Notification.isSupported()) {
     return
@@ -72,10 +85,10 @@ export function handleTray (settings: Settings, mainWindow: BrowserWindow) {
       if (!activeMainWindow || activeMainWindow.isDestroyed()) {
         return
       }
-      if (activeMainWindow.isVisible()) {
+      if (activeMainWindow.isVisible() && !activeMainWindow.isMinimized()) {
         activeMainWindow.hide()
       } else {
-        activeMainWindow.show()
+        showMainWindow(activeMainWindow)
       }
     })
   }
@@ -85,9 +98,7 @@ export function handleTray (settings: Settings, mainWindow: BrowserWindow) {
       {
         label: translation.open,
         click: function () {
-          if (activeMainWindow && !activeMainWindow.isDestroyed()) {
-            activeMainWindow.show()
-          }
+          showMainWindow(activeMainWindow)
         }
       },
       {

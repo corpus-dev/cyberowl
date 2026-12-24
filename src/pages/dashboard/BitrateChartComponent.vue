@@ -378,7 +378,9 @@ const chartOptions = computed(() => {
   }
 })
 
-const MAX_RAW_POINTS = 30000
+// Above the 12h retention window at ~1 point/sec (43 200), so retention —
+// not the point cap — bounds how much history survives a long tray hide.
+const MAX_RAW_POINTS = 60000
 
 function pruneOldData () {
   const minTs = effectiveNowTs.value - MAX_RETENTION_MS
@@ -408,6 +410,11 @@ async function loadInitialState () {
 function onStatisticsUpdate (_e: IpcRendererEvent, data: ModuleExecutionStatisticsEventData) {
   if (isFrozen.value) {
     pendingStatistics.value.push(data)
+    // Cap the frozen buffer so a long tray-hidden period cannot grow it
+    // without bound; resumeLiveUpdates() prunes by retention anyway.
+    if (pendingStatistics.value.length > MAX_RAW_POINTS) {
+      pendingStatistics.value.splice(0, pendingStatistics.value.length - MAX_RAW_POINTS)
+    }
     return
   }
   nowTs.value = Date.now()
@@ -421,6 +428,9 @@ function onExecutionLogUpdate (_e: IpcRendererEvent, data: ExecutionLogEntry) {
   }
   if (isFrozen.value) {
     pendingExecutionEvents.value.push(data)
+    if (pendingExecutionEvents.value.length > 1000) {
+      pendingExecutionEvents.value.splice(0, pendingExecutionEvents.value.length - 1000)
+    }
     return
   }
   executionEvents.value.push(data)

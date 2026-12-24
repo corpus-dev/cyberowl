@@ -8,8 +8,17 @@ import { ExecutionEngine } from './engine'
 import { electronNetFetch } from '../../lib/utils/electronNet'
 import { writeStabilityLog } from '../../lib/utils/stabilityLog'
 
+export function pickUpdateAsset (assets: Array<{ name: string, size: number }>, arch: string) {
+  // Prefer the arch-specific installer (cyberowl-win-x64.exe); the combined
+  // cyberowl-win.exe matches every arch but has a different size.
+  return assets.find((asset) => asset.name === `cyberowl-win-${arch}.exe`)
+    ?? assets.find((asset) => asset.name.includes(arch))
+}
+
 export function handleUpdater (settings: Settings, executionEngine: ExecutionEngine) {
-  autoUpdater.allowPrerelease = false
+  // Releases are published with releaseType 'prerelease' (quasar.config.js),
+  // so electron-updater must consider prerelease releases.
+  autoUpdater.allowPrerelease = true
 
   const updateFunction = async () => {
     try {
@@ -41,7 +50,7 @@ export function handleUpdater (settings: Settings, executionEngine: ExecutionEng
           const releaseResponse = await electronNetFetch(githubApiUrl)
           if (releaseResponse.status === 200) {
             const releaseData = await releaseResponse.json() as { assets: Array<{ name: string, size: number }> }
-            const asset = releaseData.assets.find((a) => a.name.includes('x64') || a.name.includes('ia32') || a.name.includes('arm64'))
+            const asset = pickUpdateAsset(releaseData.assets, process.arch)
             if (asset !== undefined && fileStats.size === asset.size) {
               writeStabilityLog({ level: 'info', source: 'updater', event: 'update-integrity-verified', details: { size: fileStats.size, version: currentVersion } })
             } else {

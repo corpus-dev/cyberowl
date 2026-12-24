@@ -7,6 +7,7 @@ import { execFileSync } from 'child_process'
 import { fileURLToPath } from 'url'
 
 import { handle } from './handlers'
+import { showMainWindow } from './handlers/tray'
 import { writeStabilityLog } from 'app/lib/utils/stabilityLog'
 import { getSavedWindowBounds, persistWindowBounds } from './windowBounds'
 
@@ -443,12 +444,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => {
     logMainProcessEvent('info', 'second-instance-activated')
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) {
-        mainWindow.restore()
-      }
-      mainWindow.focus()
-    }
+    showMainWindow(mainWindow)
   })
 
   if (process.platform === 'win32') {
@@ -491,6 +487,8 @@ if (!app.requestSingleInstanceLock()) {
       } catch (error) {
         logMainProcessEvent('error', 'activate -> createWindow failed', error)
       }
+    } else {
+      showMainWindow(mainWindow)
     }
   })
 }
