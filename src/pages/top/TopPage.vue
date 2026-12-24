@@ -355,7 +355,7 @@ onMounted(async () => {
 
 .leader-summary-card {
   flex: 1;
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: var(--app-panel-bg);
   border: 1px solid var(--app-panel-border);
 }
@@ -381,7 +381,7 @@ onMounted(async () => {
 }
 
 .top-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: var(--app-panel-bg);
   border: 1px solid var(--app-panel-border);
   content-visibility: auto;
@@ -504,7 +504,7 @@ onMounted(async () => {
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: color-mix(in srgb, var(--app-accent-cool) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--app-accent-cool) 16%, transparent);
 }
@@ -585,7 +585,7 @@ onMounted(async () => {
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: color-mix(in srgb, var(--app-accent-cool) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--app-accent-cool) 16%, transparent);
 }

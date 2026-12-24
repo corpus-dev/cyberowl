@@ -88,7 +88,7 @@ onUnmounted(() => {
 <style scoped>
 .metric-card {
   border: 1px solid var(--app-soft-border);
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   padding: 5px 9px;
   min-width: 80px;
   background: var(--app-soft-surface);

@@ -83,7 +83,7 @@ onUnmounted(() => {
 <style scoped>
 .execution-log-scroll {
     border: 1px solid rgba(112, 130, 72, 0.32);
-    border-radius: 8px;
+    border-radius: var(--app-radius);
     border-color: var(--app-panel-border);
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 18px),

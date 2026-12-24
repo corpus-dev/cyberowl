@@ -140,11 +140,11 @@ onUnmounted(() => {
 }
 
 .control-status-card .stat-icon-box {
-  flex: 0 0 72px;
-  min-width: 72px;
+  flex: 0 0 52px;
+  min-width: 52px;
   align-self: stretch;
   height: auto;
-  border-radius: 8px 0 0 8px;
+  border-radius: var(--app-radius) 0 0 var(--app-radius);
 }
 
 .control-content {

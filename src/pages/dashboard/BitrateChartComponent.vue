@@ -193,11 +193,11 @@ const seriesData = computed(() => [
 ])
 
 const chartOptions = computed(() => {
-  const textColor = $q.dark.isActive ? '#e7e0c4' : '#1f2418'
-  const mutedText = $q.dark.isActive ? '#9fa083' : '#687057'
-  const gridColor = $q.dark.isActive ? 'rgba(112,130,72,0.24)' : 'rgba(72,86,45,0.22)'
+  const textColor = 'var(--app-shell-text)'
+  const mutedText = 'var(--app-muted-text)'
+  const gridColor = 'var(--app-chart-grid)'
   const tooltipTheme = $q.dark.isActive ? 'dark' : 'light'
-  const chartBg = $q.dark.isActive ? 'rgba(17,20,15,0.42)' : 'rgba(237,234,221,0.55)'
+  const chartBg = 'transparent'
   const areaOpacity = $q.dark.isActive ? 0.3 : 0.18
   const trendOpacity = $q.dark.isActive ? 0.32 : 0.24
 
@@ -223,7 +223,7 @@ const chartOptions = computed(() => {
       foreColor: textColor,
       background: chartBg
     },
-    colors: ['#c28f2c', '#3e7782'],
+    colors: ['var(--app-chart-primary)', 'var(--app-chart-secondary)'],
     stroke: {
       curve: 'smooth',
       width: [2.8, 2],
@@ -271,8 +271,8 @@ const chartOptions = computed(() => {
               y: peakPoint.value[1],
               marker: {
                 size: 5,
-                fillColor: '#c28f2c',
-                strokeColor: $q.dark.isActive ? '#11140f' : '#ffffff',
+                fillColor: 'var(--app-chart-primary)',
+                strokeColor: 'var(--app-chart-tooltip)',
                 strokeWidth: 2
               },
               label: {
@@ -280,7 +280,7 @@ const chartOptions = computed(() => {
                 offsetY: -8,
                 style: {
                   color: '#fff',
-                  background: '#c28f2c',
+                  background: 'var(--app-chart-primary)',
                   fontSize: '11px'
                 },
                 text: `${t('dashboard.chart.peak')}: ${humanBitsString(peakPoint.value[1] * 8, 1, locale.value)}`
@@ -499,7 +499,7 @@ function onVisibilityChange () {
 
 .metric-card {
   border: 1px solid var(--app-soft-border);
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   padding: 5px 9px;
   min-width: 120px;
   background: var(--app-soft-surface);
@@ -548,15 +548,15 @@ function onVisibilityChange () {
 }
 
 .dot-bitrate {
-  background: #c28f2c;
+  background: var(--app-chart-primary);
 }
 
 .dot-trend {
-  background: #3e7782;
+  background: var(--app-chart-secondary);
 }
 
 .dot-peak {
-  background: #c28f2c;
+  background: var(--app-chart-primary);
 }
 
 .peak-marker-chip {

@@ -46,13 +46,13 @@ import CombinedLogOutputComponent from '../modules/CombinedLogOutputComponent.vu
 
 <style scoped>
 .execution-log-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: var(--app-panel-bg);
   border-color: var(--app-panel-border);
 }
 
 .dashboard-panel {
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: var(--app-panel-bg);
   border-color: var(--app-panel-border);
 }

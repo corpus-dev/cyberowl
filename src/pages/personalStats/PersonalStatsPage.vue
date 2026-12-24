@@ -270,7 +270,7 @@ const totalChartLabels = computed(() => chartTools.value.map((row) => row.name))
 const totalChartOptions = computed(() => ({
   chart: { type: 'donut', sparkline: { enabled: false } },
   labels: totalChartLabels.value,
-  colors: ['#c28f2c', '#3e7782', '#52652d', '#8f6f2b', '#4f9aa4', '#76884b', '#9d3030', '#b6842d'],
+  colors: ['var(--app-chart-primary)', 'var(--app-chart-secondary)', 'var(--app-matrix-accent)', '#8f6f2b', 'var(--app-accent-cool)', 'var(--app-matrix-accent-muted)', 'var(--app-danger)', '#b6842d'],
   legend: {
     position: 'bottom',
     fontSize: '11px',
@@ -460,7 +460,7 @@ onMounted(async () => {
 
 .stat-card {
   min-height: 100%;
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: var(--app-panel-bg);
   border: 1px solid var(--app-panel-border);
   content-visibility: auto;
@@ -752,7 +752,7 @@ onMounted(async () => {
   gap: 16px;
   min-height: 42px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   background: color-mix(in srgb, var(--app-accent-cool) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--app-accent-cool) 14%, transparent);
 }

@@ -1,94 +1,130 @@
 // app global css in SCSS form
 
 body {
-  --app-shell-surface: #dedbc8;
-  --app-shell-surface-strong: #c9c4a8;
-  --app-shell-text: #202515;
-  --app-shell-text-muted: #606447;
-  --app-nav-hover-bg: rgba(194, 143, 44, 0.12);
-  --app-nav-active-bg: #52652d;
-  --app-nav-border: rgba(72, 86, 45, 0.22);
-  --app-stat-icon-bg: #52652d;
-  --app-panel-bg: rgba(248, 247, 239, 0.94);
-  --app-panel-border: rgba(72, 86, 45, 0.28);
-  --app-panel-header-border: rgba(72, 86, 45, 0.18);
-  --app-panel-shadow: 0 16px 36px rgba(17, 20, 15, 0.1);
-  --app-log-bg: #202218;
-  --app-log-text: #d9d4bd;
-  --app-matrix-accent: #76884b;
-  --app-matrix-accent-muted: #52652d;
-  --app-dialog-bg: #232719;
-  --app-input-bg: #f0eee1;
-  --app-soft-surface: rgba(239, 237, 224, 0.72);
-  --app-soft-border: rgba(72, 86, 45, 0.22);
-  --app-muted-text: #737762;
+  --app-shell-surface: #f7f7f4;
+  --app-shell-surface-strong: #ffffff;
+  --app-shell-text: #1c1e1a;
+  --app-shell-text-muted: #6f7268;
+  --app-nav-hover-bg: rgba(95, 122, 51, 0.08);
+  --app-nav-active-bg: #5f7a33;
+  --app-nav-border: #e4e3db;
+  --app-stat-icon-bg: #5f7a33;
+  --app-panel-bg: #ffffff;
+  --app-panel-border: #e4e3db;
+  --app-panel-header-border: #e4e3db;
+  --app-panel-shadow: 0 1px 2px rgba(20, 22, 18, 0.06), 0 8px 24px rgba(20, 22, 18, 0.06);
+  --app-log-bg: #171917;
+  --app-log-text: #e6e8e0;
+  --app-matrix-accent: #5f7a33;
+  --app-matrix-accent-muted: #8a9a63;
+  --app-dialog-bg: #ffffff;
+  --app-input-bg: #ffffff;
+  --app-soft-surface: #f2f2ee;
+  --app-soft-border: #e4e3db;
+  --app-muted-text: #6f7268;
   --app-accent-warm: #c28f2c;
   --app-accent-cool: #3e7782;
-  --app-danger: #9d3030;
-  --app-grid-line: rgba(72, 86, 45, 0.16);
-  --app-camo-a: rgba(82, 101, 45, 0.08);
-  --app-camo-b: rgba(194, 143, 44, 0.06);
+  --app-danger: #b3352b;
+  --app-grid-line: #e4e3db;
+  --app-camo-a: transparent;
+  --app-camo-b: transparent;
+  --app-radius: 12px;
+  --app-font-mono: 'JetBrains Mono', 'Fira Code', Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+  --app-radius-lg: 16px;
+  --app-easing: cubic-bezier(0.2, 0, 0, 1);
+  --app-shadow-sm: 0 1px 2px rgba(20, 22, 18, 0.05);
+  --app-shadow-md: 0 1px 2px rgba(20, 22, 18, 0.05), 0 8px 20px rgba(20, 22, 18, 0.05);
+  --app-chart-primary: #c28f2c;
+  --app-chart-secondary: #3e7782;
+  --app-chart-grid: #e9e8e0;
+  --app-chart-axis: #6f7268;
+  --app-chart-tooltip: #ffffff;
 }
 
 body.app-theme--light {
-  --app-shell-surface: #e4e0ca;
-  --app-shell-surface-strong: #c8c19f;
-  --app-shell-text: #202515;
-  --app-shell-text-muted: #616448;
-  --app-nav-hover-bg: rgba(82, 101, 45, 0.14);
-  --app-nav-active-bg: #5b6e34;
-  --app-stat-icon-bg: #5b6e34;
-  --app-panel-bg: rgba(249, 248, 240, 0.96);
-  --app-panel-border: rgba(69, 82, 45, 0.26);
-  --app-panel-header-border: rgba(69, 82, 45, 0.2);
-  --app-log-bg: #24261c;
-  --app-log-text: #e3dec6;
-  --app-matrix-accent: #52652d;
-  --app-matrix-accent-muted: #76884b;
-  --app-dialog-bg: #f4f1e5;
-  --app-input-bg: #edeadd;
-  --app-soft-surface: rgba(237, 234, 221, 0.7);
-  --app-soft-border: rgba(69, 82, 45, 0.22);
-  --app-muted-text: #747761;
-  --app-accent-warm: #b6842d;
-  --app-accent-cool: #3e7782;
-}
-
-body.app-theme--dark {
-  --app-shell-surface: #13170e;
-  --app-shell-surface-strong: #0b0e09;
-  --app-shell-text: #e7e0c4;
-  --app-shell-text-muted: #9fa083;
-  --app-nav-hover-bg: rgba(194, 143, 44, 0.14);
-  --app-nav-active-bg: #4d612c;
-  --app-stat-icon-bg: #354323;
-  --app-panel-bg: rgba(24, 28, 18, 0.92);
-  --app-panel-border: rgba(112, 130, 72, 0.34);
-  --app-panel-header-border: rgba(112, 130, 72, 0.22);
-  --app-panel-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
-  --app-log-bg: #0f120c;
-  --app-log-text: #d4cfb8;
-  --app-matrix-accent: #76884b;
-  --app-matrix-accent-muted: #4d612c;
-  --app-dialog-bg: #181c12;
-  --app-input-bg: #24291a;
-  --app-soft-surface: rgba(44, 50, 31, 0.72);
-  --app-soft-border: rgba(112, 130, 72, 0.25);
-  --app-muted-text: #8b8b72;
+  --app-shell-surface: #f7f7f4;
+  --app-shell-surface-strong: #ffffff;
+  --app-shell-text: #1c1e1a;
+  --app-shell-text-muted: #6f7268;
+  --app-nav-hover-bg: rgba(95, 122, 51, 0.08);
+  --app-nav-active-bg: #5f7a33;
+  --app-nav-border: #e4e3db;
+  --app-stat-icon-bg: #5f7a33;
+  --app-panel-bg: #ffffff;
+  --app-panel-border: #e4e3db;
+  --app-panel-header-border: #e4e3db;
+  --app-panel-shadow: 0 1px 2px rgba(20, 22, 18, 0.06), 0 8px 24px rgba(20, 22, 18, 0.06);
+  --app-log-bg: #171917;
+  --app-log-text: #e6e8e0;
+  --app-matrix-accent: #5f7a33;
+  --app-matrix-accent-muted: #8a9a63;
+  --app-dialog-bg: #ffffff;
+  --app-input-bg: #ffffff;
+  --app-soft-surface: #f2f2ee;
+  --app-soft-border: #e4e3db;
+  --app-muted-text: #6f7268;
   --app-accent-warm: #c28f2c;
-  --app-accent-cool: #4f9aa4;
-}
-
-body {
-  background:
-    linear-gradient(135deg, var(--app-camo-a) 0 18%, transparent 18% 42%, var(--app-camo-b) 42% 54%, transparent 54%),
-    linear-gradient(180deg, #f6f4ea 0%, #ece9d8 100%);
+  --app-accent-cool: #3e7782;
+  --app-danger: #b3352b;
+  --app-grid-line: #e4e3db;
+  --app-camo-a: transparent;
+  --app-camo-b: transparent;
+  --app-radius: 12px;
+  --app-font-mono: 'JetBrains Mono', 'Fira Code', Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+  --app-radius-lg: 16px;
+  --app-easing: cubic-bezier(0.2, 0, 0, 1);
+  --app-shadow-sm: 0 1px 2px rgba(20, 22, 18, 0.05);
+  --app-shadow-md: 0 1px 2px rgba(20, 22, 18, 0.05), 0 8px 20px rgba(20, 22, 18, 0.05);
+  --app-chart-primary: #c28f2c;
+  --app-chart-secondary: #3e7782;
+  --app-chart-grid: #e9e8e0;
+  --app-chart-axis: #6f7268;
+  --app-chart-tooltip: #ffffff;
 }
 
 body.app-theme--dark {
-  background:
-    linear-gradient(135deg, rgba(82, 101, 45, 0.12) 0 18%, transparent 18% 42%, rgba(194, 143, 44, 0.06) 42% 54%, transparent 54%),
-    linear-gradient(180deg, #11140f 0%, #171b12 100%);
+  --app-shell-surface: #101210;
+  --app-shell-surface-strong: #171917;
+  --app-shell-text: #eceee8;
+  --app-shell-text-muted: #9aa098;
+  --app-nav-hover-bg: rgba(157, 176, 106, 0.1);
+  --app-nav-active-bg: #41532f;
+  --app-nav-border: #262824;
+  --app-stat-icon-bg: #41532f;
+  --app-panel-bg: #171917;
+  --app-panel-border: #262824;
+  --app-panel-header-border: #262824;
+  --app-panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --app-log-bg: #0b0d0b;
+  --app-log-text: #d9dccf;
+  --app-matrix-accent: #9db06a;
+  --app-matrix-accent-muted: #6d8147;
+  --app-dialog-bg: #1b1e1a;
+  --app-input-bg: #1b1e1a;
+  --app-soft-surface: #1b1e1a;
+  --app-soft-border: #262824;
+  --app-muted-text: #9aa098;
+  --app-accent-warm: #d3a63a;
+  --app-accent-cool: #5fa8b5;
+  --app-danger: #e0685e;
+  --app-grid-line: #262824;
+  --app-camo-a: transparent;
+  --app-camo-b: transparent;
+  --app-radius: 12px;
+  --app-font-mono: 'JetBrains Mono', 'Fira Code', Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+  --app-radius-lg: 16px;
+  --app-easing: cubic-bezier(0.2, 0, 0, 1);
+  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --app-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 20px rgba(0, 0, 0, 0.2);
+  --app-chart-primary: #d3a63a;
+  --app-chart-secondary: #5fa8b5;
+  --app-chart-grid: #232622;
+  --app-chart-axis: #9aa098;
+  --app-chart-tooltip: #1b1e1a;
+}
+body,
+body.app-theme--dark {
+  background: var(--app-shell-surface);
 }
 
 .q-layout,
@@ -98,22 +134,16 @@ body.app-theme--dark {
 }
 
 .q-card {
-  border-radius: 8px;
+  border-radius: var(--app-radius);
   border-color: var(--app-panel-border);
-  box-shadow: var(--app-panel-shadow);
+  background: var(--app-panel-bg);
+  box-shadow: var(--app-shadow-md);
 }
 
 .app-shell-drawer,
 .app-shell-drawer .q-drawer__content {
-  background:
-    linear-gradient(180deg, var(--app-shell-surface-strong) 0%, var(--app-shell-surface) 48%, #d6d0b5 100%) !important;
+  background: var(--app-shell-surface) !important;
   color: var(--app-shell-text);
-}
-
-body.app-theme--dark .app-shell-drawer,
-body.app-theme--dark .app-shell-drawer .q-drawer__content {
-  background:
-    linear-gradient(180deg, var(--app-shell-surface-strong) 0%, var(--app-shell-surface) 48%, #252a19 100%) !important;
 }
 
 .app-shell-drawer .q-list {
@@ -123,28 +153,80 @@ body.app-theme--dark .app-shell-drawer .q-drawer__content {
 
 /* === Stat cards === */
 .stat-icon-box {
-  width: 72px;
-  min-width: 72px;
+  width: 52px;
+  min-width: 52px;
   height: 100%;
-  border-radius: 6px 0 0 6px;
+  border-radius: var(--app-radius) 0 0 var(--app-radius);
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    linear-gradient(135deg, rgba(0, 0, 0, 0.18), transparent 58%),
-    var(--app-stat-icon-bg);
+  background: color-mix(in srgb, var(--app-stat-icon-bg) 16%, var(--app-panel-bg));
   align-self: stretch;
-  color: #080a06;
-  border-right: 1px solid rgba(236, 232, 212, 0.16);
+  color: var(--app-stat-icon-bg);
 }
 
 .stat-icon-box .q-icon {
-  font-size: 32px;
+  font-size: 24px;
+}
+
+.q-btn {
+  letter-spacing: 0.02em;
+  border-radius: 999px;
+  transition: all 200ms var(--app-easing);
+}
+
+.q-chip--square {
+  border-radius: 999px;
+}
+
+.q-item,
+.q-card {
+  transition: background-color 200ms var(--app-easing), box-shadow 200ms var(--app-easing);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-btn,
+  .q-item,
+  .q-card {
+    transition: none;
+  }
+}
+
+.metric-value,
+.stat-main {
+  font-family: var(--app-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell-header .q-toolbar-title {
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
 }
 
 .text-grey,
 .text-grey-7 {
   color: var(--app-muted-text) !important;
+}
+
+/* Dark theme: Quasar's --dark modifiers only appear after dark.set(),
+   so pin label/field colours to app tokens explicitly. */
+body.app-theme--dark .q-item__label--caption,
+body.app-theme--dark .q-field__label,
+body.app-theme--dark .q-field__marginal {
+  color: var(--app-muted-text);
+}
+
+body.app-theme--dark .q-field__native {
+  color: var(--app-shell-text);
+}
+
+body.app-theme--dark .q-field__control {
+  border-color: var(--app-panel-border);
 }
 
 /* === Mode: Matrix === */

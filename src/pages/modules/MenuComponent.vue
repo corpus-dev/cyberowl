@@ -68,7 +68,7 @@ function goToPage (name: string) {
 
 <style lang="scss" scoped>
 .selectable_menu:hover {
-  background-color: #dddddd;
+  background-color: var(--app-nav-hover-bg);
   cursor: pointer;
 }
 </style>

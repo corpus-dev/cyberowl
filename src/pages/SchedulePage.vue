@@ -337,7 +337,7 @@ onMounted(async () => {
 .schedule-shell {
   width: 100%;
   max-width: 1080px;
-  border-radius: 14px;
+  border-radius: var(--app-radius);
   background: var(--app-soft-surface);
   border-color: var(--app-soft-border);
 }
@@ -351,7 +351,7 @@ onMounted(async () => {
 
 .schedule-toggle {
   border: 1px solid var(--app-soft-border);
-  border-radius: 12px;
+  border-radius: var(--app-radius);
   padding: 10px 12px;
   display: flex;
   align-items: center;
@@ -360,7 +360,7 @@ onMounted(async () => {
 }
 
 .interval-card {
-  border-radius: 12px;
+  border-radius: var(--app-radius);
   border-color: var(--app-soft-border);
   background: color-mix(in srgb, var(--app-soft-surface) 90%, transparent);
 }

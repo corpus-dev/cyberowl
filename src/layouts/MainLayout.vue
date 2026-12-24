@@ -19,6 +19,16 @@
           <ShortStatisticsComponent />
         </q-toolbar-title>
 
+        <q-btn
+          flat
+          dense
+          round
+          color="primary"
+          :icon="appearanceStore.isDarkTheme ? 'light_mode' : 'dark_mode'"
+          :aria-label="$t('settings.theme')"
+          @click="toggleTheme"
+        />
+
         <div>
           v{{ version }}
         </div>
@@ -70,9 +80,18 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
 import { version } from '../../package.json'
+import { useAppearanceStore } from 'src/appearance/store'
 
 const router = useRouter()
+const $q = useQuasar()
+const appearanceStore = useAppearanceStore()
+
+async function toggleTheme () {
+  await appearanceStore.setTheme(appearanceStore.isDarkTheme ? 'light' : 'dark')
+  appearanceStore.applyRuntimeAppearance($q.dark)
+}
 
 import ShortStatisticsComponent from './ShortStatisticsComponent.vue'
 import SystemControlStatusComponent from 'src/pages/dashboard/SystemControlStatusComponent.vue'
@@ -130,31 +149,26 @@ async function goToPage (page: string) {
 
 <style lang="scss" scoped>
 .app-shell-header {
-  background:
-    linear-gradient(90deg, var(--app-shell-surface-strong), var(--app-shell-surface));
+  background: color-mix(in srgb, var(--app-shell-surface-strong) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
   color: var(--app-shell-text);
   border-bottom: 1px solid var(--app-nav-border);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  box-shadow: var(--app-shadow-sm), inset 0 -2px 0 var(--app-accent-warm);
 }
 
 .app-shell-drawer {
-  background:
-    linear-gradient(180deg, var(--app-shell-surface-strong) 0%, var(--app-shell-surface) 42%, #d6d0b5 100%);
+  background: color-mix(in srgb, var(--app-shell-surface) 88%, transparent);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
   color: var(--app-shell-text);
   border-right: 1px solid var(--app-nav-border);
 }
 
 .app-shell-drawer :deep(.q-drawer__content) {
-  background:
-    linear-gradient(180deg, var(--app-shell-surface-strong) 0%, var(--app-shell-surface) 48%, #d6d0b5 100%);
+  background: var(--app-shell-surface);
   color: var(--app-shell-text);
   overflow-y: auto;
-}
-
-:global(body.app-theme--dark) .app-shell-drawer,
-:global(body.app-theme--dark) .app-shell-drawer :deep(.q-drawer__content) {
-  background:
-    linear-gradient(180deg, var(--app-shell-surface-strong) 0%, var(--app-shell-surface) 48%, #252a19 100%);
 }
 
 .app-nav-title {
@@ -178,10 +192,9 @@ async function goToPage (page: string) {
 }
 
 .app-nav-item--active {
-  background:
-    linear-gradient(90deg, rgba(194, 143, 44, 0.28), transparent 72%),
-    var(--app-nav-active-bg);
-  color: #fff7d8;
+  background: var(--app-nav-hover-bg);
+  color: var(--app-shell-text);
+  box-shadow: inset 3px 0 0 var(--app-accent-warm);
 }
 
 .app-nav-list {
