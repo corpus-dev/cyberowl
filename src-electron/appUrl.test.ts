@@ -21,7 +21,7 @@ describe('resolveAppUrl', () => {
   })
 
   it('builds a file URL next to the main process in prod, ignoring any dev URL', () => {
-    const mainDir = 'D:\\app\\dist\\electron\\UnPackaged'
+    const mainDir = path.resolve('app', 'dist', 'electron', 'UnPackaged')
     const url = resolveAppUrl({
       isDev: false,
       devUrl: 'http://localhost:9300/',
@@ -34,15 +34,14 @@ describe('resolveAppUrl', () => {
   })
 
   it('resolves index.html inside app.asar when packaged', () => {
+    const mainDir = path.resolve('C:', 'Program Files', 'cyberowl', 'resources', 'app.asar')
     const url = resolveAppUrl({
       isDev: false,
       devUrl: undefined,
-      mainDir: 'C:\\Program Files\\cyberowl\\resources\\app.asar'
+      mainDir
     })
 
-    expect(fileURLToPath(url as string)).toBe(
-      path.join('C:\\Program Files\\cyberowl\\resources\\app.asar', 'index.html')
-    )
+    expect(fileURLToPath(url as string)).toBe(path.join(mainDir, 'index.html'))
   })
 })
 
