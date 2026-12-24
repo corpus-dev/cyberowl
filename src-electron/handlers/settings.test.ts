@@ -157,6 +157,62 @@ describe('Settings setters', () => {
   })
 })
 
+describe('Settings storage', () => {
+  let testDir: string
+
+  beforeEach(async () => {
+    testDir = createTestDir()
+    mockAppDataPath.current = testDir
+    await fs.promises.mkdir(testDir, { recursive: true })
+  })
+
+  afterEach(async () => {
+    mockAppDataPath.current = ''
+    await fs.promises.rm(testDir, { recursive: true, force: true })
+  })
+
+  it('persists a changed modules data path', async () => {
+    const settings = new Settings()
+    const customPath = path.join(testDir, 'custom-modules')
+    await settings.setModulesDataPath(customPath)
+
+    const reloaded = new Settings()
+    const data = await reloaded.getData()
+    expect(data.modules.dataPath).toBe(customPath)
+  })
+
+  it('removes the modules data folder', async () => {
+    const settings = new Settings()
+    const data = await settings.getData()
+    await fs.promises.mkdir(data.modules.dataPath, { recursive: true })
+    await fs.promises.writeFile(path.join(data.modules.dataPath, 'marker.txt'), 'x')
+
+    await settings.deleteModulesData()
+
+    expect(fs.existsSync(data.modules.dataPath)).toBe(false)
+  })
+
+  it('resets to factory defaults and removes profile artifacts', async () => {
+    const settings = new Settings()
+    await settings.setSystemAutoUpdate(false)
+    await settings.setGuiNewYearUnlocked(true)
+    const data = await settings.getData()
+    const profileDir = path.dirname(Settings.settingsFile)
+    await fs.promises.writeFile(path.join(profileDir, 'engine.state.json'), '{}')
+    await fs.promises.writeFile(path.join(profileDir, 'stability.log'), 'log')
+
+    await settings.deleteData()
+
+    const reset = await settings.getData()
+    expect(reset.system.autoUpdate).toBe(true)
+    expect(reset.gui.newYearUnlocked).toBe(false)
+    expect(reset.gui.theme).toBe('light')
+    expect(fs.existsSync(path.join(profileDir, 'engine.state.json'))).toBe(false)
+    expect(fs.existsSync(path.join(profileDir, 'stability.log'))).toBe(false)
+    expect(fs.existsSync(Settings.settingsFile)).toBe(true)
+  })
+})
+
 describe('Settings backward compatibility', () => {
   let testDir: string
 
