@@ -286,7 +286,7 @@ const totalChartOptions = computed(() => ({
           show: true,
           total: {
             show: true,
-            label: 'Total',
+            label: t('personalStats.total'),
             color: 'var(--app-muted-text)',
             formatter: () => humanBytesString(parseTrafficValue(stats.value?.totalTraffic), 1, locale.value)
           },

@@ -92,7 +92,7 @@
         <q-separator class="q-mt-xs q-mb-sm" />
         <q-input
           outlined
-          label="Corpus ID"
+          :label="$t('settings.corpusId')"
           v-model="corpusUUID"
           @update:model-value="setCorpusUUID"
           debounce="500"
@@ -100,7 +100,7 @@
         />
         <q-input
           outlined
-          label="Corpus API Key"
+          :label="$t('settings.corpusApiKey')"
           class="q-mt-sm"
           v-model="corpusAPIKey"
           @update:model-value="setCorpusAPIKey"
@@ -134,7 +134,7 @@
               :model-value="selectedThemeId"
               :options="themeOptions"
               @update:model-value="setTheme"
-              label="Theme"
+              :label="$t('settings.theme')"
             />
           </q-item-section>
         </q-item>
@@ -217,7 +217,7 @@
       </q-card-section>
       <q-card-actions>
         <q-btn
-          label="Delete"
+          :label="$t('settings.delete')"
           class="fit"
           color="negative"
           outline
@@ -234,7 +234,7 @@
       </q-card-section>
       <q-card-actions>
         <q-btn
-          label="Delete"
+          :label="$t('settings.delete')"
           class="fit"
           color="negative"
           outline
@@ -251,7 +251,7 @@
       </q-card-section>
       <q-card-actions>
         <q-btn
-          label="Delete"
+          :label="$t('settings.delete')"
           class="fit"
           color="negative"
           outline

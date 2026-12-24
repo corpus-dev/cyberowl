@@ -7,11 +7,11 @@
             <div class="row text-h5 text-bold">MHDDOS PROXY</div>
             <q-separator />
             <div class="row col q-pt-sm">
-                <div class="col-12 q-pt-xs"><span class="text-subtitle2">Author: <a class="text-primary cursor-pointer" href="https://github.com/corpus-dev" target="_blank">corpus-dev</a></span></div>
-                <div class="col-12 q-pt-xs"><span class="text-subtitle2">Repository: <a class="text-primary" href="https://github.com/corpus-dev/mhddos_proxy" target="_blank">https://github.com/corpus-dev/mhddos_proxy</a></span> </div>
-                <div class="col-12 q-pt-xs"><span class="text-subtitle2">Support: <a class="text-primary" href="https://t.me/+H6PnjkydZX0xNDky" target="_blank">Corpus Chat</a></span> </div>
+                <div class="col-12 q-pt-xs"><span class="text-subtitle2">{{ $t('modules.info.author') }} <a class="text-primary cursor-pointer" href="https://github.com/corpus-dev" target="_blank">corpus-dev</a></span></div>
+                <div class="col-12 q-pt-xs"><span class="text-subtitle2">{{ $t('modules.info.repository') }} <a class="text-primary" href="https://github.com/corpus-dev/mhddos_proxy" target="_blank">https://github.com/corpus-dev/mhddos_proxy</a></span> </div>
+                <div class="col-12 q-pt-xs"><span class="text-subtitle2">{{ $t('modules.info.support') }} <a class="text-primary" href="https://t.me/+H6PnjkydZX0xNDky" target="_blank">Corpus Chat</a></span> </div>
 
-                <div class="col-12 q-pt-xs"><span class="text-subtitle2">Author readme: </span> Own proxy database creates the attack from the whole world, which makes it much more difficult to protect against.</div>
+                <div class="col-12 q-pt-xs"><span class="text-subtitle2">{{ $t('modules.info.authorReadme') }} </span> {{ $t('modules.info.mhddosReadme') }}</div>
             </div>
 
             <div class="row text-h5 text-bold q-mt-lg">{{ $t('modules.available.configuration') }}</div>

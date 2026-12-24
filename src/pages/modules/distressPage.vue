@@ -9,7 +9,7 @@
       <div class="row col q-pt-sm">
         <div class="col-12 q-pt-xs">
           <span class="text-subtitle2"
-            >Author:
+            >{{ $t('modules.info.author') }}
             <a
               class="text-primary cursor-pointer"
               href="https://github.com/corpus-dev"
@@ -20,7 +20,7 @@
         </div>
         <div class="col-12 q-pt-xs">
           <span class="text-subtitle2"
-            >Repository:
+            >{{ $t('modules.info.repository') }}
             <a
               class="text-primary"
               href="https://github.com/corpus-dev/distress_releases"
@@ -31,7 +31,7 @@
         </div>
         <div class="col-12 q-pt-xs">
           <span class="text-subtitle2"
-            >Support:
+            >{{ $t('modules.info.support') }}
             <a
               class="text-primary"
               href="https://t.me/distress_support"
@@ -48,8 +48,7 @@
         </div>
 
         <div class="col-12 q-pt-xs">
-          <span class="text-subtitle2">Author readme: </span> By default uses
-          proxies of all possible countries.
+          <span class="text-subtitle2">{{ $t('modules.info.authorReadme') }} </span> {{ $t('modules.info.distressReadme') }}
         </div>
       </div>
 

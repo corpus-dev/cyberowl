@@ -4,8 +4,8 @@
       <q-icon name="fa-solid fa-user"></q-icon>
     </div>
     <div class="col q-pa-sm">
-      <div class="text-caption text-uppercase text-bold text-grey text-no-wrap" :title="`Corpus (${configDetails})`">
-        Corpus (ID + API Key)
+      <div class="text-caption text-uppercase text-bold text-grey text-no-wrap" :title="`${$t('dashboard.corpusTitle')} (${configDetails})`">
+        {{ $t('dashboard.corpusTitle') }}
 
         <q-icon
           name="info"
@@ -34,11 +34,13 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useCorpusStats } from 'src/composables/useCorpusStats'
 
-const configDetails = ref('Corpus ID + Corpus API Key')
+const { t } = useI18n()
+const configDetails = ref(t('dashboard.corpusDetails'))
 const name = ref('')
-const uuid = ref('NOT CONFIGURED')
+const uuid = ref(t('dashboard.notConfigured'))
 
 const corpusNameLoadError = ref('')
 const corpusAPIKeyEmpty = ref(false)
@@ -50,17 +52,17 @@ async function loadId () {
     const rawUuid = settings.corpus.uuid
     uuid.value = rawUuid.length > 4 ? rawUuid.slice(0, 1) + '...' + rawUuid.slice(-3) : rawUuid
   } else {
-    uuid.value = 'NOT CONFIGURED'
+    uuid.value = t('dashboard.notConfigured')
   }
 
   if (settings.corpus.uuid !== '' && settings.corpus.apiKey !== '') {
-    configDetails.value = 'Corpus ID + Corpus API Key'
+    configDetails.value = t('dashboard.corpusDetails')
   } else if (settings.corpus.uuid !== '') {
-    configDetails.value = 'ID'
+    configDetails.value = t('dashboard.corpusIdOnly')
   } else if (settings.corpus.apiKey !== '') {
-    configDetails.value = 'Corpus API Key'
+    configDetails.value = t('dashboard.corpusApiKeyOnly')
   } else {
-    configDetails.value = 'NOT CONFIGURED'
+    configDetails.value = t('dashboard.notConfigured')
   }
 }
 

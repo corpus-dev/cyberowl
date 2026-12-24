@@ -46,6 +46,14 @@ export default {
     saveFailed: 'Zeitplan konnte nicht gespeichert werden. Fehler: {error}'
   },
   modules: {
+    info: {
+      author: 'Autor:',
+      repository: 'Repository:',
+      support: 'Support:',
+      authorReadme: 'Readme des Autors:',
+      distressReadme: 'Verwendet standardm\u00e4\u00dfig Proxys aller m\u00f6glichen L\u00e4nder.',
+      mhddosReadme: 'Die eigene Proxy-Datenbank startet den Angriff aus der ganzen Welt, was den Schutz dagegen deutlich schwieriger macht.',
+    },
     menu: {
       main: 'Hauptseite',
       active: 'Aktives Modul',
@@ -214,6 +222,9 @@ export default {
     hideTrayDescription: 'Die App im Infobereich verstecken, aber nicht schlie\u00dfen. Das Hauptfenster beim Start nicht anzeigen.',
     language: 'Sprache',
     idDescription: 'Wie bekommt man Corpus ID? Siehe',
+    corpusId: 'Corpus ID',
+    corpusApiKey: 'Corpus API Key',
+    delete: 'L\u00f6schen',
     data: 'Speicher',
     dataDescription: 'Derzeit sind Ihre Module im Ordner:',
     warnDelStatistics: 'Sind Sie sicher, dass Sie alle Statistiken l\u00f6schen m\u00f6chten?',
@@ -278,9 +289,18 @@ export default {
         h6: '6 Std'
       }
     },
-    corpusAPIKeyEmpty: 'Corpus API Key ist nicht angegeben. Es ist nicht kritisch, aber er ist erforderlich, um allgemeine Statistiken anzuzeigen. Sie k\u00f6nnen ihn in den Einstellungen angeben.'
+    corpusAPIKeyEmpty: 'Corpus API Key ist nicht angegeben. Es ist nicht kritisch, aber er ist erforderlich, um allgemeine Statistiken anzuzeigen. Sie k\u00f6nnen ihn in den Einstellungen angeben.',
+    corpusTitle: 'Corpus (ID + API Key)',
+    corpusDetails: 'Corpus ID + Corpus API Key',
+    corpusIdOnly: 'ID',
+    corpusApiKeyOnly: 'Corpus API Key',
+    notConfigured: 'NICHT KONFIGURIERT',
   },
 
+  errors: {
+    notFound: 'Ups. Hier ist nichts...',
+    goHome: 'Zur Startseite',
+  },
   game: {
     title: 'Winternacht-Verteidigung',
     hint: 'WASD — bewegen, Maus — zielen, Klick / gedrückt halten — schießen',
@@ -310,11 +330,13 @@ export default {
     contactP2: 'Technische Probleme mit der Anwendung - wenn Sie wissen, wie man GitHub verwendet, erstellen Sie bitte ein Issue im Repository.',
     contactP2_1: 'Wenn nicht - fragen Sie im Corpus-Chat.',
     contactP3: 'Fragen \u00fcber Module - richten Sie sie an die Modul-Entwickler.',
+    contactP4: 'Community-Website:',
     contributors: 'Mitwirkende',
     contributorsSubtitle: 'Helfen Sie dabei, das Programm zu verbessern, und Ihr Name wird automatisch in dieser Liste erscheinen. Die Liste zeigt auch Mitwirkende zur vorherigen Version der Anwendung und einigen Modulen.'
   },
   personalStats: {
     title: 'Benutzerstatistik',
+    total: 'Gesamt',
     updatedFromApi: 'Datenverkehr nach Tools, Quellen, Angreifern und Betriebssystem',
     apiKeyLabel: 'Corpus API Key',
     loadBtn: ' Laden',

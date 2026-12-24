@@ -80,7 +80,7 @@
         </p>
         <p>3. {{ $t("developers.contactP3") }}</p>
         <p>
-          4. Сайт спільноти:
+          4. {{ $t('developers.contactP4') }}
           <a href="https://cyber-corps.org/" target="_blank">https://cyber-corps.org/</a>
         </p>
       </q-card-section>

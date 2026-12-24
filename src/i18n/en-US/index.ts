@@ -46,6 +46,14 @@ export default {
     saveFailed: 'Failed to save schedule. Error: {error}'
   },
   modules: {
+    info: {
+      author: 'Author:',
+      repository: 'Repository:',
+      support: 'Support:',
+      authorReadme: 'Author readme:',
+      distressReadme: 'By default uses proxies of all possible countries.',
+      mhddosReadme: 'Own proxy database creates the attack from the whole world, which makes it much more difficult to protect against.',
+    },
     menu: {
       main: 'Main',
       active: 'Active Module',
@@ -215,6 +223,9 @@ export default {
     hideTrayDescription: 'Hide the app in the tray, not close it. Also, do not show the main window during startup.',
     language: 'Language',
     idDescription: 'How to get Corpus ID? See ',
+    corpusId: 'Corpus ID',
+    corpusApiKey: 'Corpus API Key',
+    delete: 'Delete',
     data: 'Storage',
     dataDescription: 'Currently your modules are located in the folder:',
     warnDelStatistics: 'Are you sure you want to delete the statistics?',
@@ -279,9 +290,18 @@ export default {
         h6: '6h'
       }
     },
-    corpusAPIKeyEmpty: 'Corpus API Key is not specified. It is not critical, but it is necessary for displaying general statistics. You can specify it in the settings.'
+    corpusAPIKeyEmpty: 'Corpus API Key is not specified. It is not critical, but it is necessary for displaying general statistics. You can specify it in the settings.',
+    corpusTitle: 'Corpus (ID + API Key)',
+    corpusDetails: 'Corpus ID + Corpus API Key',
+    corpusIdOnly: 'ID',
+    corpusApiKeyOnly: 'Corpus API Key',
+    notConfigured: 'NOT CONFIGURED',
   },
 
+  errors: {
+    notFound: 'Oops. Nothing here...',
+    goHome: 'Go Home',
+  },
   game: {
     title: 'Winter Night Defense',
     hint: 'WASD — move, mouse — aim, click / hold — shoot',
@@ -311,11 +331,13 @@ export default {
     contactP2: 'Technical problems with the application - if you know how to use Github, please create an issue in the repository',
     contactP2_1: 'if not - ask in the Corpus chat.',
     contactP3: 'Questions about modules - direct them to the module developers.',
+    contactP4: 'Community site:',
     contributors: 'Contributors',
     contributorsSubtitle: 'Help improve the program and your name will automatically appear in this list. The list also shows contributors to the previous version of the application and some modules.'
   },
   personalStats: {
     title: 'User Statistics',
+    total: 'Total',
     updatedFromApi: 'Traffic breakdown by tools, sources, attackers and OS',
     apiKeyLabel: 'Corpus API Key',
     loadBtn: 'Load',
