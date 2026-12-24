@@ -18,7 +18,7 @@
             <q-separator />
             <div class="row q-pt-md">
                 <div class="col-12 col-sm text-subtitle1">{{ $t('modules.available.selVersion') }}</div>
-                <q-select outlined v-model="configSelectedVersion" type="number" dense class="col-12 col-sm-4" :options="installedVersions" @update:model-value="setConfigDebouced"/>
+                <q-select outlined v-model="configSelectedVersion" dense class="col-12 col-sm-4" :options="installedVersions" @update:model-value="setConfigDebouced"/>
                 <div class="col-12 text-caption text-grey-8" style="margin-top: -15px;">{{ $t('modules.available.selVersionDescription') }}</div>
             </div>
             <q-item class="row q-pa-none q-pt-sm">

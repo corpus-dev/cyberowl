@@ -6,7 +6,7 @@
             class="full-height"
             header-nav
             ref="stepper"
-            color="primary"
+            active-color="primary"
             animated
             flat
             bordered

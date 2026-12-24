@@ -7,7 +7,6 @@
       <q-select
         outlined
         v-model="selectedModule"
-        type="number"
         class="row q-mt-sm"
         :options="availableModules"
         :label="$t('modules.active.selected')"

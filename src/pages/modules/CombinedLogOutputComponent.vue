@@ -1,7 +1,6 @@
 <template>
     <q-scroll-area
         ref="scroll"
-        outlined
         style="height: 260px; max-height: 360px;"
         class="execution-log-scroll q-mt-sm"
     >

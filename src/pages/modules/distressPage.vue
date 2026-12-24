@@ -64,7 +64,6 @@
         <q-select
           outlined
           v-model="configSelectedVersion"
-          type="number"
           dense
           class="col-12 col-sm-4"
           :options="installedVersions"

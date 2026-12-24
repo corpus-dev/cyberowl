@@ -118,7 +118,7 @@
                         </q-input>
                     </div>
                 </div>
-                <q-select outlined v-model="sheduleActivity" type="number" class="" :options="sheduleActivityOptions" @update:model-value="setSheduleActivity" label="Replacing activity" :disable="!systemSheduleEnabled" />
+                <q-select outlined v-model="sheduleActivity" class="" :options="sheduleActivityOptions" @update:model-value="setSheduleActivity" label="Replacing activity" :disable="!systemSheduleEnabled" />
             </q-card-section> -->
 
       <!-- END TODO -->

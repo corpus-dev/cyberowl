@@ -140,6 +140,12 @@ body.app-theme--dark {
   box-shadow: var(--app-shadow-md);
 }
 
+.execution-log-scroll {
+  border: 1px solid var(--app-panel-border);
+  border-radius: var(--app-radius);
+  overflow: hidden;
+}
+
 .app-shell-drawer,
 .app-shell-drawer .q-drawer__content {
   background: var(--app-shell-surface) !important;
