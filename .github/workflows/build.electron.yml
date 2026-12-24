@@ -12,6 +12,8 @@ jobs:
   build_for_linux:
     name: Build for linux
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -24,6 +26,14 @@ jobs:
           rm -rf dist/
           corepack enable
           yarn install --frozen-lockfile
+      - name: Verify GH_ACCESS_TOKEN
+        shell: bash
+        env:
+          GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+        run: |
+          echo "token length: ${#GH_ACCESS_TOKEN}"
+          curl -s -o /tmp/gh-check.json -w "HTTP %{http_code}" -H "Authorization: Bearer $GH_ACCESS_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/corpus-dev/cyberowl
+          head -c 300 /tmp/gh-check.json; echo
       - name: Build and release Linux binaries
         env:
           EP_GH_IGNORE_TIME: true
@@ -33,6 +43,8 @@ jobs:
   build_for_windows_x64:
     name: Build for windows
     runs-on: windows-2022
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -53,6 +65,14 @@ jobs:
           if (!(Test-Path "vc_redist.x64.exe")) { throw "vc_redist.x64.exe download failed" }
           if (!(Test-Path "vc_redist.x86.exe")) { throw "vc_redist.x86.exe download failed" }
           if (!(Test-Path "vc_redist.arm64.exe")) { throw "vc_redist.arm64.exe download failed" }
+      - name: Verify GH_ACCESS_TOKEN
+        shell: bash
+        env:
+          GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+        run: |
+          echo "token length: ${#GH_ACCESS_TOKEN}"
+          curl -s -o /tmp/gh-check.json -w "HTTP %{http_code}" -H "Authorization: Bearer $GH_ACCESS_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/corpus-dev/cyberowl
+          head -c 300 /tmp/gh-check.json; echo
       - name: Build and release Windows binaries 
         env:
           EP_GH_IGNORE_TIME: true
@@ -62,6 +82,8 @@ jobs:
   build_for_macos_15:
     name: Build for MacOS-15
     runs-on: macos-15
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -77,6 +99,14 @@ jobs:
       - name: dmg-license add
         run: |
           sudo npm install -g dmg-license
+      - name: Verify GH_ACCESS_TOKEN
+        shell: bash
+        env:
+          GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+        run: |
+          echo "token length: ${#GH_ACCESS_TOKEN}"
+          curl -s -o /tmp/gh-check.json -w "HTTP %{http_code}" -H "Authorization: Bearer $GH_ACCESS_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/corpus-dev/cyberowl
+          head -c 300 /tmp/gh-check.json; echo
       - name: Build and release MacOS-15 binaries
         env:
           EP_GH_IGNORE_TIME: true
