@@ -10,6 +10,7 @@ import { handle } from './handlers'
 import { showMainWindow } from './handlers/tray'
 import { writeStabilityLog } from 'app/lib/utils/stabilityLog'
 import { getSavedWindowBounds, persistWindowBounds } from './windowBounds'
+import { resolveAppUrl, resolveIconsDir } from './appUrl'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -224,7 +225,7 @@ function createWindow () {
     return
   }
 
-  const iconsDir = app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(__dirname, 'icons')
+  const iconsDir = resolveIconsDir({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, mainDir: __dirname })
   let appIcon: string | undefined
   if (platform === 'win32') {
     appIcon = path.join(iconsDir, 'icon.ico')
@@ -237,7 +238,11 @@ function createWindow () {
   // to this file instead of process.env.QUASAR_ELECTRON_PRELOAD.
   const preloadPath = path.join(__dirname, 'electron-preload.cjs')
 
-  const appUrl = import.meta.env.QUASAR_APP_URL
+  const appUrl = resolveAppUrl({
+    isDev: import.meta.env.QUASAR_DEV,
+    devUrl: import.meta.env.QUASAR_APP_URL,
+    mainDir: __dirname
+  })
   if (!appUrl) {
     throw new Error('QUASAR_APP_URL is not defined')
   }

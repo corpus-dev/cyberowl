@@ -3,6 +3,7 @@ import type { Event as ElectronEvent } from 'electron'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { Settings } from './settings'
+import { resolveIconsDir } from '../appUrl'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -78,7 +79,7 @@ export function handleTray (settings: Settings, mainWindow: BrowserWindow) {
 
   if (tray === null) {
     tray = new Tray(nativeImage.createEmpty())
-    const iconsDir = app.isPackaged ? path.join(process.resourcesPath, 'icons') : path.join(__dirname, 'icons')
+    const iconsDir = resolveIconsDir({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, mainDir: __dirname })
     const appIcon = nativeImage.createFromPath(path.join(iconsDir, 'trey.png'))
     tray.setImage(appIcon)
     tray.setToolTip('Cyber Owl')
