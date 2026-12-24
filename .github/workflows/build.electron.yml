@@ -8,6 +8,12 @@ on:
       - '*'
   workflow_dispatch:
 
+# Cancel stale queued/running runs on new pushes — macOS runners provision
+# slowly, so queued macOS jobs would otherwise pile up behind earlier ones.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build_for_linux:
     name: Build for linux
