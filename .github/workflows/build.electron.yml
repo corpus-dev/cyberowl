@@ -59,9 +59,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
         run: |
           yarn quasar build --mode electron --publish always -T win32
-  build_for_macos_14:
-    name: Build for MacOS-14
-    runs-on: macos-14
+  build_for_macos_15:
+    name: Build for MacOS-15
+    runs-on: macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -77,7 +77,7 @@ jobs:
       - name: dmg-license add
         run: |
           sudo npm install -g dmg-license
-      - name: Build and release MacOS-14 binaries
+      - name: Build and release MacOS-15 binaries
         env:
           EP_GH_IGNORE_TIME: true
           GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
