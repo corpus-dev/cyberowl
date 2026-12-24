@@ -205,8 +205,7 @@ export default {
     theme: 'Thema',
     themeLight: 'Hell',
     themeDark: 'Dunkel',
-    darkMode: 'Dunkelmodus',
-    matrixMode: 'Matrix-Modus',
+    themeNewYear: 'Winternacht',
     autoUpdates: 'Automatische Updates',
     autoUpdatesDescription: 'Die Anwendung automatisch auf die letzte Version aktualisieren.',
     autoStartup: 'Autostart',
@@ -282,6 +281,24 @@ export default {
     corpusAPIKeyEmpty: 'Corpus API Key ist nicht angegeben. Es ist nicht kritisch, aber er ist erforderlich, um allgemeine Statistiken anzuzeigen. Sie k\u00f6nnen ihn in den Einstellungen angeben.'
   },
 
+  game: {
+    title: 'Winternacht-Verteidigung',
+    hint: 'WASD — bewegen, Maus — zielen, Klick / gedrückt halten — schießen',
+    soldiers: 'Soldaten',
+    ships: 'Schiffe',
+    helicopter: 'Hubschrauber',
+    tank: 'Panzer',
+    bridge: 'Brücke von Krim',
+    lives: 'Leben',
+    score: 'Punkte',
+    paused: 'Pausiert',
+    victory: 'Brücke zerstört! Winternacht-Thema freigeschaltet!',
+    defeat: 'Niederlage. Nochmal versuchen!',
+    restart: 'Erneut spielen',
+    close: 'Schließen',
+    start: 'Start',
+    phase: 'Phase'
+  },
   developers: {
     itaySubtitle: '',
     shieldMore: 'Erfahren Sie mehr \u00fcber uns und unsere Operationen:',

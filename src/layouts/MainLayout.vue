@@ -29,6 +29,20 @@
           @click="toggleTheme"
         />
 
+        <q-btn
+          flat
+          dense
+          round
+          color="primary"
+          icon="ac_unit"
+          class="easter-artifact"
+          :class="{ 'easter-artifact--unlocked': appearanceStore.newYearUnlocked }"
+          :aria-label="$t('game.title')"
+          @click="gameOpen = true"
+        >
+          <q-tooltip>{{ $t('game.title') }}</q-tooltip>
+        </q-btn>
+
         <div class="app-version">
           v{{ version }}
         </div>
@@ -74,6 +88,8 @@
     <q-page-container>
       <router-view />
     </q-page-container>
+
+    <NewYearGameDialog v-model="gameOpen" />
   </q-layout>
 </template>
 
@@ -95,6 +111,7 @@ async function toggleTheme () {
 
 import ShortStatisticsComponent from './ShortStatisticsComponent.vue'
 import SystemControlStatusComponent from 'src/pages/dashboard/SystemControlStatusComponent.vue'
+import NewYearGameDialog from 'src/pages/game/NewYearGameDialog.vue'
 
 const pages = [
   {
@@ -137,6 +154,7 @@ const pages = [
 }>
 
 const leftDrawerOpen = ref(false)
+const gameOpen = ref(false)
 
 function toggleLeftDrawer () {
   leftDrawerOpen.value = !leftDrawerOpen.value
@@ -226,5 +244,32 @@ async function goToPage (page: string) {
 
 .app-control-wrap {
   padding: 8px 10px;
+}
+
+.easter-artifact {
+  animation: easter-artifact-pulse 1.6s ease-in-out infinite;
+}
+
+.easter-artifact--unlocked {
+  animation: none;
+  color: var(--app-accent-warm);
+}
+
+@keyframes easter-artifact-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .easter-artifact {
+    animation: none;
+  }
 }
 </style>

@@ -270,7 +270,7 @@ const totalChartLabels = computed(() => chartTools.value.map((row) => row.name))
 const totalChartOptions = computed(() => ({
   chart: { type: 'donut', sparkline: { enabled: false } },
   labels: totalChartLabels.value,
-  colors: ['var(--app-chart-primary)', 'var(--app-chart-secondary)', 'var(--app-matrix-accent)', '#8f6f2b', 'var(--app-accent-cool)', 'var(--app-matrix-accent-muted)', 'var(--app-danger)', '#b6842d'],
+  colors: ['var(--app-chart-primary)', 'var(--app-chart-secondary)', 'var(--app-stat-icon-bg)', '#8f6f2b', 'var(--app-accent-cool)', 'var(--app-muted-text)', 'var(--app-danger)', '#b6842d'],
   legend: {
     position: 'bottom',
     fontSize: '11px',

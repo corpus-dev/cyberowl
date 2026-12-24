@@ -244,11 +244,8 @@ const settingsAPI = {
     async setTheme (data: SettingsData['gui']['theme']): Promise<void> {
       await invoke<void>('settings:gui:theme', data)
     },
-    async setMode (data: SettingsData['gui']['mode']): Promise<void> {
-      await invoke<void>('settings:gui:mode', data)
-    },
-    async setUnlockedModes (data: SettingsData['gui']['unlockedModes']): Promise<void> {
-      await invoke<void>('settings:gui:unlockedModes', data)
+    async setNewYearUnlocked (data: SettingsData['gui']['newYearUnlocked']): Promise<void> {
+      await invoke<void>('settings:gui:newYearUnlocked', data)
     }
   },
   window: {

@@ -116,20 +116,21 @@ describe('Settings setters', () => {
     expect(data.system.hideInTray).toBe(true)
   })
 
+  it('persists the new-year unlock flag', async () => {
+    const settings = new Settings()
+    await settings.setGuiNewYearUnlocked(true)
+
+    const reloaded = new Settings()
+    const data = await reloaded.getData()
+    expect(data.gui.newYearUnlocked).toBe(true)
+  })
+
   it('falls back to en-US for an unknown language', async () => {
     const settings = new Settings()
     await settings.setSystemLanguage('fr-FR' as 'en-US')
 
     const data = await settings.getData()
     expect(data.system.language).toBe('en-US')
-  })
-
-  it('deduplicates and filters unlocked modes', async () => {
-    const settings = new Settings()
-    await settings.setGuiUnlockedModes(['matrix', 'matrix', 42 as unknown as string, 'dark'])
-
-    const data = await settings.getData()
-    expect(data.gui.unlockedModes).toEqual(['matrix', 'dark'])
   })
 
   it('rejects overlapping schedule intervals without overwriting stored ones', async () => {
@@ -175,7 +176,7 @@ describe('Settings backward compatibility', () => {
       system: { autoUpdate: true, hideInTray: false, startOnBoot: false, language: 'en-US' },
       corpus: { uuid: '', apiKey: '' },
       bootstrap: { step: 'LANGUAGE', selectedModulesConfig: 'NONE' },
-      gui: { theme: 'light', mode: 'default', unlockedModes: [], lastSeenAppVersion: '1.0.0' },
+      gui: { theme: 'light', lastSeenAppVersion: '1.0.0' },
       schedule: { enabled: false, startTime: '07:30', endTime: '17:30', activity: 'DO_NOTHING', modules: ['DISTRESS'], intervals: [] },
       modules: { dataPath: path.join(mockAppDataPath.current, 'modules') },
       execution: {}

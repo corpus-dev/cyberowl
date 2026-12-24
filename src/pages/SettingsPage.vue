@@ -71,57 +71,7 @@
         </div>
       </q-card-section>
 
-      <!-- TODO Schedule -->
 
-      <!-- <q-card-section>
-                <div class="text-h5">Schedule</div>
-                <q-separator class="q-mt-xs q-mb-xs"/>
-                <q-item class="" v-ripple clickable @click="setSystemSheduleEnabled(!systemSheduleEnabled)" disable>
-                    <q-item-section>
-                        <q-item-label>Enable</q-item-label>
-                        <q-item-label caption>Enable or disable sheduler. It changes behaviour of the tool in specified hour (for example during the work you can lower resource usage)</q-item-label>
-                    </q-item-section>
-                    <q-item-section side top>
-                        <q-toggle color="primary" v-model="systemSheduleEnabled" @update:model-value="setSystemSheduleEnabled" disable/>
-                    </q-item-section>
-                </q-item>
-                <div class="row fit q-mt-sm">
-                    <div class="col-6 q-pr-xs">
-                        <q-input outlined v-model="sheduleStartTime" mask="time" :rules="['time']" label="Start time" :disable="!systemSheduleEnabled">
-                            <template v-slot:append>
-                            <q-icon name="access_time" class="cursor-pointer">
-                                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                                <q-time v-model="sheduleStartTime">
-                                    <div class="row items-center justify-end">
-                                    <q-btn v-close-popup label="Close" color="primary" flat />
-                                    </div>
-                                </q-time>
-                                </q-popup-proxy>
-                            </q-icon>
-                            </template>
-                        </q-input>
-                    </div>
-
-                    <div class="col-6 q-pl-xs">
-                        <q-input outlined v-model="sheduleEndTime" mask="time" :rules="['time']" label="End time" :disable="!systemSheduleEnabled">
-                            <template v-slot:append>
-                            <q-icon name="access_time" class="cursor-pointer">
-                                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                                <q-time v-model="sheduleEndTime">
-                                    <div class="row items-center justify-end">
-                                    <q-btn v-close-popup label="Close" color="primary" flat />
-                                    </div>
-                                </q-time>
-                                </q-popup-proxy>
-                            </q-icon>
-                            </template>
-                        </q-input>
-                    </div>
-                </div>
-                <q-select outlined v-model="sheduleActivity" class="" :options="sheduleActivityOptions" @update:model-value="setSheduleActivity" label="Replacing activity" :disable="!systemSheduleEnabled" />
-            </q-card-section> -->
-
-      <!-- END TODO -->
 
       <q-card-section>
         <div class="text-h6">{{ $t("layout.appName") }}</div>
@@ -391,10 +341,9 @@ async function openURL (url: string) {
   await window.helpersAPI.openURLInBrowser(url)
 }
 
-const themeOptions = computed<Array<{label: string, value: string}>>(() => [
-  { label: t('settings.themeLight'), value: 'light' },
-  { label: t('settings.themeDark'), value: 'dark' }
-])
+const themeOptions = computed<Array<{label: string, value: string}>>(() =>
+  appearanceStore.availableThemes.map((theme) => ({ label: t(theme.labelKey), value: theme.id }))
+)
 
 const selectedThemeId = ref(appearanceStore.themeId)
 async function setTheme (themeId: string) {

@@ -19,6 +19,12 @@ export const appearanceThemes: AppearanceThemeDefinition[] = [
     labelKey: 'settings.themeDark',
     quasarDark: true,
     bodyClass: 'app-theme--dark'
+  },
+  {
+    id: 'new-year',
+    labelKey: 'settings.themeNewYear',
+    quasarDark: true,
+    bodyClass: 'app-theme--new-year'
   }
 ]
 

@@ -206,8 +206,7 @@ export default {
     theme: 'Theme',
     themeLight: 'Light',
     themeDark: 'Dark',
-    darkMode: 'Dark Mode',
-    matrixMode: 'Matrix Mode',
+    themeNewYear: 'Winter Night',
     autoUpdates: 'Automatic Updates',
     autoUpdatesDescription: 'Automatically update the application to the latest version.',
     autoStartup: 'Automatic Startup',
@@ -283,6 +282,24 @@ export default {
     corpusAPIKeyEmpty: 'Corpus API Key is not specified. It is not critical, but it is necessary for displaying general statistics. You can specify it in the settings.'
   },
 
+  game: {
+    title: 'Winter Night Defense',
+    hint: 'WASD — move, mouse — aim, click / hold — shoot',
+    soldiers: 'Soldiers',
+    ships: 'Ships',
+    helicopter: 'Helicopter',
+    tank: 'Tank',
+    bridge: 'Crimean Bridge',
+    lives: 'Lives',
+    score: 'Score',
+    paused: 'Paused',
+    victory: 'Bridge destroyed! Winter Night theme unlocked!',
+    defeat: 'Defeat. Try again!',
+    restart: 'Play again',
+    close: 'Close',
+    start: 'Start',
+    phase: 'Phase'
+  },
   developers: {
     itaySubtitle: '',
     shieldMore: 'Learn more about us and our operations:',

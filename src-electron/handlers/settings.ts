@@ -30,8 +30,7 @@ export interface SettingsData {
   }
   gui: {
     theme: string
-    mode: string
-    unlockedModes: string[]
+    newYearUnlocked: boolean
     lastSeenAppVersion: string
   }
   schedule: {
@@ -85,8 +84,7 @@ export class Settings extends EventEmitter {
       },
       gui: {
         theme: 'light',
-        mode: 'default',
-        unlockedModes: [],
+        newYearUnlocked: false,
         lastSeenAppVersion: app.getVersion()
       },
       schedule: {
@@ -221,37 +219,26 @@ export class Settings extends EventEmitter {
     if (this.data.gui === undefined) {
       this.data.gui = {
         theme: 'light',
-        mode: 'default',
-        unlockedModes: [],
+        newYearUnlocked: false,
         lastSeenAppVersion: app.getVersion()
       }
     }
 
     const legacyGui = this.data.gui as Partial<{
       theme: string
-      mode: string
-      unlockedModes: string[]
+      newYearUnlocked: boolean
       lastSeenAppVersion: string
       darkMode: boolean
-      matrixMode: boolean
-      matrixModeUnlocked: boolean
     }>
-    const currentAppVersion = app.getVersion()
 
     if (typeof legacyGui.theme !== 'string') {
       legacyGui.theme = legacyGui.darkMode ? 'dark' : 'light'
     }
-    if (typeof legacyGui.mode !== 'string') {
-      legacyGui.mode = legacyGui.matrixMode ? 'matrix' : 'default'
-    }
-
-    legacyGui.lastSeenAppVersion = currentAppVersion
 
     this.data.gui = {
       theme: legacyGui.theme,
-      mode: legacyGui.mode,
-      unlockedModes: Array.from(new Set((legacyGui.unlockedModes ?? []).filter((mode): mode is string => typeof mode === 'string'))),
-      lastSeenAppVersion: legacyGui.lastSeenAppVersion
+      newYearUnlocked: legacyGui.newYearUnlocked === true || legacyGui.theme === 'new-year',
+      lastSeenAppVersion: app.getVersion()
     }
 
     if (this.data.schedule === undefined) {
@@ -507,15 +494,9 @@ export class Settings extends EventEmitter {
     })
   }
 
-  async setGuiMode (data: SettingsData['gui']['mode']) {
+  async setGuiNewYearUnlocked (data: SettingsData['gui']['newYearUnlocked']) {
     await this.update((settings) => {
-      settings.gui.mode = data
-    })
-  }
-
-  async setGuiUnlockedModes (data: SettingsData['gui']['unlockedModes']) {
-    await this.update((settings) => {
-      settings.gui.unlockedModes = Array.from(new Set(data.filter((mode): mode is string => typeof mode === 'string')))
+      settings.gui.newYearUnlocked = data
     })
   }
 
@@ -642,12 +623,8 @@ export function handleSettings (settings: Settings, executionEngine: ExecutionEn
     await settings.setGuiTheme(data)
   })
 
-  ipcMain.handle('settings:gui:mode', async (_e, data: SettingsData['gui']['mode']) => {
-    await settings.setGuiMode(data)
-  })
-
-  ipcMain.handle('settings:gui:unlockedModes', async (_e, data: SettingsData['gui']['unlockedModes']) => {
-    await settings.setGuiUnlockedModes(data)
+  ipcMain.handle('settings:gui:newYearUnlocked', async (_e, data: SettingsData['gui']['newYearUnlocked']) => {
+    await settings.setGuiNewYearUnlocked(data)
   })
 
   ipcMain.handle('settings:schedule:enabled', async (_e, data: SettingsData['schedule']['enabled']) => {
