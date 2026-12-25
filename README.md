@@ -2,7 +2,7 @@
 
 CyberOwl — десктопний застосунок для налаштування, запуску та моніторингу підтримуваних модулів Corpus.
 
-- Версія: `1.1.0`
+- Версія: `1.1.1`
 - Репозиторій: https://github.com/corpus-dev/cyberowl
 - Спільнота: https://cyber-corps.org/
 - Стек: Quasar, Vue 3, Electron, TypeScript
