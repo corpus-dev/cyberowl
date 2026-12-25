@@ -8,6 +8,12 @@ on:
       - '*'
   workflow_dispatch:
 
+# Cancel stale queued/running runs on new pushes — macOS runners provision
+# slowly, so queued macOS jobs would otherwise pile up behind earlier ones.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build_for_linux:
     name: Build for linux
@@ -80,8 +86,8 @@ jobs:
         run: |
           yarn quasar build --mode electron --publish always -T win32
   build_for_macos_15:
-    name: Build for MacOS-15
-    runs-on: macos-15
+    name: Build for MacOS Latest
+    runs-on: macos-latest
     permissions:
       contents: write
     steps:
@@ -107,7 +113,7 @@ jobs:
           echo "token length: ${#GH_ACCESS_TOKEN}"
           curl -s -o /tmp/gh-check.json -w "HTTP %{http_code}" -H "Authorization: Bearer $GH_ACCESS_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/corpus-dev/cyberowl
           head -c 300 /tmp/gh-check.json; echo
-      - name: Build and release MacOS-15 binaries
+      - name: Build and release MacOS Latest binaries
         env:
           EP_GH_IGNORE_TIME: true
           GH_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
