@@ -12,6 +12,8 @@ export default {
     personal_stats: 'Benutzerstatistik',
     appName: 'Cyber Owl',
     runTime: 'Laufzeit',
+    sessionTime: 'Sitzung',
+    totalTime: 'Gesamt',
     menuAria: 'Menü',
     running: 'AKTIV',
     idle: 'INAKTIV',

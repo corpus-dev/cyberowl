@@ -36,6 +36,7 @@ export interface State {
   statistics: Array<ModuleExecutionStatisticsEventData>
   statisticsTotals: StatisticsTotals
   appStartTime: number
+  sessionStartTime: number
 }
 
 function createDefaultState (): State {
@@ -46,7 +47,8 @@ function createDefaultState (): State {
     stdErr: [],
     stdOut: [],
     statisticsTotals: { totalBytesSent: 0 },
-    appStartTime: Date.now()
+    appStartTime: Date.now(),
+    sessionStartTime: Date.now()
   }
 }
 
@@ -411,7 +413,8 @@ export class ExecutionEngine {
   }
 
   public async getState (): Promise<State> {
-    if (this.state === undefined) {
+    const justLoaded = this.state === undefined
+    if (justLoaded) {
       try {
         const configString = await fs.promises.readFile(ExecutionEngine.stateFilePath, 'utf8')
         this.state = parseEngineState(JSON.parse(configString) as Partial<State>)
@@ -427,6 +430,11 @@ export class ExecutionEngine {
           await this.setState(this.state)
         }
       }
+    }
+
+    if (justLoaded) {
+      // Session timer resets on every process start; appStartTime stays cumulative.
+      this.state.sessionStartTime = Date.now()
     }
 
     if (typeof this.state.appStartTime !== 'number' || !Number.isFinite(this.state.appStartTime)) {

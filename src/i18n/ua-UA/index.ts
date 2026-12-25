@@ -12,6 +12,8 @@ export default {
     personal_stats: '\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043a\u0430',
     appName: 'Кібер Сова',
     runTime: 'Час роботи',
+    sessionTime: '\u0421\u0435\u0441\u0456\u044f',
+    totalTime: '\u0417\u0430\u0433\u0430\u043b\u044c\u043d\u0438\u0439',
     menuAria: 'Меню',
     running: 'ПРАЦЮЄ',
     idle: 'ОЧІКУВАННЯ',
