@@ -36,6 +36,14 @@ describe('humanBytesString', () => {
     expect(humanBytesString(1099511627776)).toBe('1.1 TB')
   })
 
+  it('formats PB and EB on decimal 1000 boundaries', () => {
+    expect(humanBytesString(1e15)).toBe('1.0 PB')
+    expect(humanBytesString(1e17)).toBe('100.0 PB')
+    expect(humanBytesString(1e18)).toBe('1.0 EB')
+    expect(humanBytesString(999.9e15)).toBe('999.9 PB')
+    expect(humanBytesString(1e21)).toBe('1.0 ZB')
+  })
+
   it('respects decimal places parameter', () => {
     expect(humanBytesString(1536, 0)).toBe('2 kB')
     expect(humanBytesString(1536, 2)).toBe('1.54 kB')
@@ -174,6 +182,22 @@ describe('convertTrafficValueToBytes', () => {
     expect(convertTrafficValueToBytes('1.5MB')).toBe(1500000)
   })
 
+  it('parses PB and EB on decimal 1000 boundaries', () => {
+    expect(convertTrafficValueToBytes('1PB')).toBe(1e15)
+    expect(convertTrafficValueToBytes('100PB')).toBe(1e17)
+    expect(convertTrafficValueToBytes('1EB')).toBe(1e18)
+    expect(convertTrafficValueToBytes('1.5EB')).toBe(1.5e18)
+  })
+
+  it('parses plain numbers in scientific notation (leaderboard API)', () => {
+    // The 'e' is the exponent, not the exa prefix.
+    expect(convertTrafficValueToBytes('1.7690496146275946e+17') / 1.769e17).toBeCloseTo(1, 3)
+    expect(convertTrafficValueToBytes('1.7690496146275946e+17') / 1.769e18).toBeCloseTo(0.1, 3)
+    expect(humanBytesString(convertTrafficValueToBytes('1.7690496146275946e+17'))).toBe('176.9 PB')
+    expect(convertTrafficValueToBytes('8.5060330216829952e+16')).toBe(8.5060330216829952e16)
+    expect(humanBytesString(convertTrafficValueToBytes('8.5060330216829952e+16'))).toBe('85.1 PB')
+  })
+
   it('parses GB', () => {
     expect(convertTrafficValueToBytes('1GB')).toBe(1000000000)
   })
@@ -197,9 +221,10 @@ describe('convertTrafficValueToBytes', () => {
     expect(convertTrafficValueToBytes('1MBps')).toBe(1000000)
   })
 
-  it('parses Kib (kibibytes) as kB', () => {
-    expect(convertTrafficValueToBytes('1KiB')).toBe(1000)
-    expect(convertTrafficValueToBytes('1MiB')).toBe(1000000)
+  it('parses Kib (kibibytes) as binary 1024-based', () => {
+    expect(convertTrafficValueToBytes('1KiB')).toBe(1024)
+    expect(convertTrafficValueToBytes('1MiB')).toBe(1048576)
+    expect(convertTrafficValueToBytes('1.5 GiB')).toBe(1610612736)
   })
 
   it('handles ANSI escape sequences', () => {

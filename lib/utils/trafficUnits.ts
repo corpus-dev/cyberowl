@@ -130,7 +130,14 @@ export function convertTrafficValueToBytes (value: string, asBitrate = false): n
     .trim()
     .toLocaleLowerCase()
 
-  const match = normalizedValue.match(/([0-9]+(?:\.[0-9]+)?)\s*([kmgtpe]?)(?:i)?(bit|b|byte|bytes)?(?:\/s|ps)?/)
+  // Plain number, possibly in scientific notation (e.g. '1.769e+17' from the
+  // leaderboard API) — the 'e' is the exponent, not the exa prefix.
+  if (/^-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/.test(normalizedValue)) {
+    const plain = Number(normalizedValue)
+    return Number.isFinite(plain) ? plain : 0
+  }
+
+  const match = normalizedValue.match(/([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)\s*([kmgtpe]?)(i)?(bit|b|byte|bytes)?(?:\/s|ps)?/)
   if (!match) {
     return 0
   }
@@ -141,8 +148,12 @@ export function convertTrafficValueToBytes (value: string, asBitrate = false): n
   }
 
   const unitPrefix = normalizeUnitPrefix(match[2] ?? '')
-  const unitSuffix = match[3] ?? ''
-  const multiplier = SI_MULTIPLIERS[unitPrefix] ?? 1
+  const unitSuffix = match[4] ?? ''
+  // KiB/MiB/... are binary (1024-based); kB/MB/... are decimal SI (1000-based).
+  const exponent: Record<string, number> = { '': 0, k: 1, m: 2, g: 3, t: 4, p: 5, e: 6 }
+  const multiplier = (exponent[unitPrefix] ?? 0) === 0
+    ? 1
+    : (match[3] === 'i' ? 1024 : 1000) ** (exponent[unitPrefix] ?? 0)
 
   if (isBitUnit(unitSuffix)) {
     return numericPart * multiplier / 8
