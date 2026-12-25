@@ -115,12 +115,16 @@ async function captureRendererDiagnostics (
 }
 
 function logMainProcessEvent (level: 'info' | 'warn' | 'error', origin: string, details?: unknown) {
-  if (level === 'error') {
-    console.error(`[main] ${origin}`, details)
-  } else if (level === 'warn') {
-    console.warn(`[main] ${origin}`, details)
-  } else {
-    console.log(`[main] ${origin}`, details)
+  try {
+    if (level === 'error') {
+      console.error(`[main] ${origin}`, details)
+    } else if (level === 'warn') {
+      console.warn(`[main] ${origin}`, details)
+    } else {
+      console.log(`[main] ${origin}`, details)
+    }
+  } catch {
+    // stdout/stderr pipe is gone (e.g. window closed) — file log below still runs
   }
 
   writeStabilityLog({
